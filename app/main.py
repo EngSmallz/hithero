@@ -13,7 +13,7 @@ from slowapi.errors import RateLimitExceeded
 from app import config
 from app.limiter import limiter
 from app import models  # makes sure every table is defined (and created) at startup
-from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, promo
+from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, sgo, sgo_admin, promo
 
 app = FastAPI()
 app.add_middleware(SessionMiddleware, secret_key=os.getenv("SECRET_KEY"), https_only=True)
@@ -60,6 +60,8 @@ app.include_router(teachers.router)
 app.include_router(locations.router)
 app.include_router(forum.router)
 app.include_router(admin.router)
+app.include_router(sgo.router)
+app.include_router(sgo_admin.router)
 app.include_router(promo.router)
 
 
