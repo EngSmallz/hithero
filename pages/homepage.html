@@ -35,9 +35,9 @@
             </div>
 
             <div class="relative">
-                <button id="hamburgerButton" class="text-white text-3xl focus:outline-none **md:hidden**" onclick="toggleMenu()">☰</button>
+                <button id="hamburgerButton" type="button" aria-label="Open menu" aria-controls="menuItems" aria-expanded="false" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
 
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden **md:hidden**" id="menuItems">
+                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
                     
                     <nav class="md:hidden">
                         <ul class="flex flex-col text-base p-1">
@@ -47,7 +47,7 @@
                             <li><a href="/pages/about.html" class="listButton block">About</a></li>
                             <li><a href="/pages/contact.html" class="listButton block">Contact</a></li>
                             <li><a href="/pages/partners.html" class="listButton block">Partners</a></li>
-                            <hr class="my-1 border-green-700"> </ul>
+                            <li aria-hidden="true"><hr class="my-1 border-green-700"></li> </ul>
                     </nav>
                     
                     <button id="loginButton" class="listButton hidden" onclick="redirectTo('/pages/login.html')">Login</button>

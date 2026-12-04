@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Homeroom Heroes SGO - Donate & Claim 100% Tax Credit</title>
+    <meta name="description" content="Make a qualified Section 25F cash contribution to fund student technology in your chosen participating state and claim a dollar-for-dollar federal tax credit.">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fraunces:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
     <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
     <link rel="stylesheet" href="/static/style.css"> 
     <!-- Google tag (gtag.js) -->
@@ -17,33 +18,33 @@
         <div class="container mx-auto px-4 flex justify-between items-center">
             <div class="flex items-center">
                 <a href="/pages/sgo_home.html" class="flex items-center">
-                    <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3">
+                    <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3 flex-shrink-0">
                 </a>
-                <nav class="hidden md:flex ml-4">
-                    <ul class="flex space-x-4 md:space-x-8 text-lg">
-                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">SGO Home</a></li>
-                        <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Donate & Claim Credit</a></li>
-                        <li><a href="/pages/sgo_apply.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Apply for Tech</a></li>
-                        <li><a href="/pages/sgo_calculator.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Tax Estimator</a></li>
-                        <li><a href="/pages/homepage.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Teacher Wishlists</a></li>
+                <!-- Header links: shown from 1024px up (compact 1024-1279px, full size from 1280px) -->
+                <nav class="hidden lg:flex ml-4">
+                    <ul class="flex space-x-1 xl:space-x-8 text-[15px] xl:text-lg">
+                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">SGO Home</a></li>
+                        <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Donate &amp; Claim Credit</a></li>
+                        <li><a href="/pages/sgo_apply.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Apply for Tech</a></li>
+                        <li><a href="/pages/sgo_calculator.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Tax Estimator</a></li>
+                        <li><a href="/pages/homepage.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Teacher Wishlists</a></li>
                     </ul>
                 </nav>
             </div>
 
-            <div class="relative">
-                <button id="hamburgerButton" class="text-white text-3xl focus:outline-none md:hidden" onclick="toggleMenu()">☰</button>
+            <!-- Hamburger: appears only when the header links above are hidden (below 1024px).
+                 It lists those same pages and nothing else. -->
+            <div class="relative lg:hidden">
+                <button id="hamburgerButton" type="button" aria-label="Open menu" aria-controls="menuItems" aria-expanded="false" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
 
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-teal-800 rounded-md shadow-lg py-1 z-20 hidden md:hidden" id="menuItems">
-                    <nav class="md:hidden">
-                        <ul class="flex flex-col text-base p-1">
-                            <li><a href="/pages/sgo_home.html" class="listButton block">SGO Home</a></li>
-                            <li><a href="/pages/sgo_donate.html" class="listButton block">Donate & Claim Credit</a></li>
-                            <li><a href="/pages/sgo_apply.html" class="listButton block">Apply for Tech</a></li>
-                            <li><a href="/pages/sgo_calculator.html" class="listButton block">Tax Estimator</a></li>
-                            <li><a href="/pages/homepage.html" class="listButton block">Teacher Wishlists</a></li>
-                            <hr class="my-1 border-teal-700">
-                        </ul>
-                    </nav>
+                <div class="menu-items absolute right-0 top-full mt-2 w-64 bg-teal-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
+                    <ul class="flex flex-col text-base p-1">
+                        <li><a href="/pages/sgo_home.html" class="listButton block">SGO Home</a></li>
+                        <li><a href="/pages/sgo_donate.html" class="listButton block">Donate &amp; Claim Credit</a></li>
+                        <li><a href="/pages/sgo_apply.html" class="listButton block">Apply for Tech</a></li>
+                        <li><a href="/pages/sgo_calculator.html" class="listButton block">Tax Estimator</a></li>
+                        <li><a href="/pages/homepage.html" class="listButton block">Teacher Wishlists</a></li>
+                    </ul>
                 </div>
             </div>
         </div>
@@ -83,7 +84,7 @@
                 <div class="border-b pb-4 mb-4">
                     <div class="flex justify-between items-center mb-3">
                         <h3 class="text-lg font-semibold text-teal-900">2. Target State Pool & Contribution Amount</h3>
-                        <button type="button" onclick="openInfoModal('Target State Pool', 'Every dollar donated is ring-fenced into the specific state bucket you select below. Under IRS rules, SGO funds raised for a state can only be spent on drop-shipped student hardware in that exact state.')" class="text-teal-700 hover:text-teal-900 text-xs font-bold bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition">i</button>
+                        <button type="button" aria-label="More information: Target State Pool" onclick="openInfoModal('Target State Pool', 'Every dollar donated is ring-fenced into the specific state bucket you select below. Under IRS rules, SGO funds raised for a state can only be spent on drop-shipped student hardware in that exact state.')" class="text-teal-700 hover:text-teal-900 text-xs font-bold bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition">i</button>
                     </div>
 
                     <div class="space-y-4">
@@ -98,9 +99,9 @@
                         <div>
                             <div class="flex justify-between items-center mb-1">
                                 <label for="donation_amount" class="block text-sm font-medium text-gray-700">Donation Amount ($):</label>
-                                <button type="button" onclick="openInfoModal('Contribution Limits', 'Individual filers can claim up to $1,700 annually. Married couples filing jointly can claim up to $3,400 ($1,700 per spouse under proposed IRS rules). Any amount above these caps can still be claimed as a standard charitable deduction.')" class="text-teal-700 hover:text-teal-900 text-xs font-bold bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition">i</button>
+                                <button type="button" aria-label="More information: Contribution Limits" onclick="openInfoModal('Contribution Limits', 'Individual filers can claim up to $1,700 annually. Married couples filing jointly can claim up to $3,400 ($1,700 per spouse under proposed IRS rules). Any amount above these caps can still be claimed as a standard charitable deduction.')" class="text-teal-700 hover:text-teal-900 text-xs font-bold bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition">i</button>
                             </div>
-                            <input type="number" id="donation_amount" name="donation_amount" min="10" max="3400" placeholder="e.g. 1700" required
+                            <input type="number" id="donation_amount" name="donation_amount" min="10" max="1700" placeholder="e.g. 1700" required
                                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
                         </div>
 
@@ -163,9 +164,9 @@
     </main>
 
     <!-- Info Modal / I-Pane Component -->
-    <div id="infoModal" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex items-center justify-center p-4">
+    <div id="infoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white text-gray-900 rounded-lg shadow-xl max-w-md w-full p-6 relative border-t-4 border-teal-600">
-            <button onclick="closeInfoModal()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+            <button type="button" aria-label="Close" onclick="closeInfoModal()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
             <h3 id="modalTitle" class="text-lg font-bold text-teal-900 mb-2">Information</h3>
             <p id="modalBody" class="text-sm text-gray-600 leading-relaxed mb-6"></p>
             <button onclick="closeInfoModal()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 rounded-lg transition">Got it</button>
@@ -185,8 +186,17 @@
 
         function toggleMenu() {
             const menuItems = document.getElementById('menuItems');
-            menuItems.classList.toggle('hidden');
+            const isHidden = menuItems.classList.toggle('hidden');
+            document.getElementById('hamburgerButton').setAttribute('aria-expanded', String(!isHidden));
         }
+
+        // The hamburger is hidden at 1024px and wider (Tailwind "lg"), so close its menu if the window grows past that.
+        window.matchMedia('(min-width: 1024px)').addEventListener('change', function (e) {
+            if (e.matches) {
+                document.getElementById('menuItems').classList.add('hidden');
+                document.getElementById('hamburgerButton').setAttribute('aria-expanded', 'false');
+            }
+        });
 
         // I-Pane Modal Functions
         function openInfoModal(title, text) {
@@ -199,30 +209,35 @@
             document.getElementById('infoModal').classList.add('hidden');
         }
 
-        window.onclick = function(event) {
-            const modal = document.getElementById('infoModal');
-            if (event.target === modal) {
-                closeInfoModal();
-            }
-        }
+        document.getElementById('infoModal').addEventListener('click', function (event) {
+            if (event.target === this) closeInfoModal();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') closeInfoModal();
+        });
 
         // Toggle joint filer split fields
         function toggleJointSplit() {
             const toggle = document.getElementById('joint_split_toggle');
             const desc = document.getElementById('joint_split_desc');
             const spouseContainer = document.getElementById('spouse_container');
+            const spouseInput = document.getElementById('spouse_name');
             const amountInput = document.getElementById('donation_amount');
+            const current = parseFloat(amountInput.value);
 
             if (toggle.checked) {
                 desc.classList.remove('hidden');
                 spouseContainer.classList.remove('hidden');
-                amountInput.value = '3400';
+                spouseInput.required = true;
                 amountInput.max = '3400';
+                if (!current || current === 1700) amountInput.value = '3400';
             } else {
                 desc.classList.add('hidden');
                 spouseContainer.classList.add('hidden');
-                amountInput.value = '1700';
+                spouseInput.required = false;
+                spouseInput.value = '';
                 amountInput.max = '1700';
+                if (!current || current > 1700) amountInput.value = '1700';
             }
         }
 
@@ -239,27 +254,36 @@
                 });
             } catch (error) {
                 console.error("Error retrieving SGO states:", error);
-                // Fallback demo states
                 const stateDropdown = document.getElementById("target_state");
-                stateDropdown.innerHTML = '<option value="" disabled selected>Choose approved state bucket</option>';
-                [
-                    {code: 'ID', name: 'Idaho'},
-                    {code: 'FL', name: 'Florida'},
-                    {code: 'TX', name: 'Texas'},
-                    {code: 'IA', name: 'Iowa'}
-                ].forEach(st => {
-                    stateDropdown.add(new Option(st.name, st.code));
-                });
+                stateDropdown.innerHTML = '<option value="" disabled selected>Could not load states - please refresh the page</option>';
             }
         }
 
         document.addEventListener("DOMContentLoaded", function () {
             populateActiveStates();
 
+            // Pre-fill the amount when arriving from the tax estimator (?amount=1234)
+            const queryAmount = parseFloat(new URLSearchParams(window.location.search).get('amount'));
+            if (queryAmount >= 10) {
+                document.getElementById('donation_amount').value = Math.min(Math.round(queryAmount), 3400);
+                if (queryAmount > 1700) {
+                    document.getElementById('joint_split_toggle').checked = true;
+                    toggleJointSplit();
+                }
+            }
+
             const donationForm = document.getElementById("sgo-donation-form");
             const checkoutButton = document.getElementById("checkoutButton");
+            const checkoutLabel = checkoutButton.innerHTML;
 
-            checkoutButton.addEventListener("click", async function (event) {
+            function setBusy(busy) {
+                checkoutButton.disabled = busy;
+                checkoutButton.classList.toggle('opacity-60', busy);
+                checkoutButton.classList.toggle('cursor-not-allowed', busy);
+                checkoutButton.innerHTML = busy ? 'Starting secure checkout...' : checkoutLabel;
+            }
+
+            donationForm.addEventListener("submit", async function (event) {
                 event.preventDefault();
 
                 if (!donationForm.checkValidity()) {
@@ -268,6 +292,7 @@
                 }
 
                 const formData = new FormData(donationForm);
+                setBusy(true);
 
                 try {
                     // Call backend Stripe Checkout session endpoint
@@ -276,18 +301,20 @@
                         body: formData,
                     });
 
-                    let data = await response.json();
+                    let data = {};
+                    try { data = await response.json(); } catch (_) {}
 
                     if (response.ok && data.checkout_url) {
-                        // Redirect user to Stripe Checkout page
+                        // Redirect user to Stripe Checkout page (button stays disabled)
                         window.location.href = data.checkout_url;
-                    } else {
-                        alert(data.detail || 'Could not initiate checkout. Please try again.');
+                        return;
                     }
+                    alert(data.detail || 'Could not initiate checkout. Please try again.');
                 } catch (error) {
                     console.error('Network or server error during checkout:', error);
                     alert('A network error occurred. Please check your connection and try again.');
                 }
+                setBusy(false);
             });
         });
     </script>

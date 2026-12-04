@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Homeroom Heroes SGO - Tax Burden & Credit Estimator</title>
+    <meta name="description" content="Estimate your federal tax liability and find the best Section 25F SGO donation amount for your household.">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fraunces:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
     <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
     <link rel="stylesheet" href="/static/style.css"> 
     <!-- Google tag (gtag.js) -->
@@ -17,33 +18,33 @@
         <div class="container mx-auto px-4 flex justify-between items-center">
             <div class="flex items-center">
                 <a href="/pages/sgo_home.html" class="flex items-center">
-                    <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3">
+                    <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3 flex-shrink-0">
                 </a>
-                <nav class="hidden md:flex ml-4">
-                    <ul class="flex space-x-4 md:space-x-8 text-lg">
-                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">SGO Home</a></li>
-                        <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Donate & Claim Credit</a></li>
-                        <li><a href="/pages/sgo_apply.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Apply for Tech</a></li>
-                        <li><a href="/pages/sgo_calculator.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Tax Estimator</a></li>
-                        <li><a href="/pages/homepage.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Teacher Wishlists</a></li>
+                <!-- Header links: shown from 1024px up (compact 1024-1279px, full size from 1280px) -->
+                <nav class="hidden lg:flex ml-4">
+                    <ul class="flex space-x-1 xl:space-x-8 text-[15px] xl:text-lg">
+                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">SGO Home</a></li>
+                        <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Donate &amp; Claim Credit</a></li>
+                        <li><a href="/pages/sgo_apply.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Apply for Tech</a></li>
+                        <li><a href="/pages/sgo_calculator.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Tax Estimator</a></li>
+                        <li><a href="/pages/homepage.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Teacher Wishlists</a></li>
                     </ul>
                 </nav>
             </div>
 
-            <div class="relative">
-                <button id="hamburgerButton" class="text-white text-3xl focus:outline-none md:hidden" onclick="toggleMenu()">☰</button>
+            <!-- Hamburger: appears only when the header links above are hidden (below 1024px).
+                 It lists those same pages and nothing else. -->
+            <div class="relative lg:hidden">
+                <button id="hamburgerButton" type="button" aria-label="Open menu" aria-controls="menuItems" aria-expanded="false" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
 
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-teal-800 rounded-md shadow-lg py-1 z-20 hidden md:hidden" id="menuItems">
-                    <nav class="md:hidden">
-                        <ul class="flex flex-col text-base p-1">
-                            <li><a href="/pages/sgo_home.html" class="listButton block">SGO Home</a></li>
-                            <li><a href="/pages/sgo_donate.html" class="listButton block">Donate & Claim Credit</a></li>
-                            <li><a href="/pages/sgo_apply.html" class="listButton block">Apply for Tech</a></li>
-                            <li><a href="/pages/sgo_calculator.html" class="listButton block">Tax Estimator</a></li>
-                            <li><a href="/pages/homepage.html" class="listButton block">Teacher Wishlists</a></li>
-                            <hr class="my-1 border-teal-700">
-                        </ul>
-                    </nav>
+                <div class="menu-items absolute right-0 top-full mt-2 w-64 bg-teal-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
+                    <ul class="flex flex-col text-base p-1">
+                        <li><a href="/pages/sgo_home.html" class="listButton block">SGO Home</a></li>
+                        <li><a href="/pages/sgo_donate.html" class="listButton block">Donate &amp; Claim Credit</a></li>
+                        <li><a href="/pages/sgo_apply.html" class="listButton block">Apply for Tech</a></li>
+                        <li><a href="/pages/sgo_calculator.html" class="listButton block">Tax Estimator</a></li>
+                        <li><a href="/pages/homepage.html" class="listButton block">Teacher Wishlists</a></li>
+                    </ul>
                 </div>
             </div>
         </div>
@@ -63,7 +64,7 @@
                     <div>
                         <div class="flex justify-between items-center mb-1">
                             <label for="filing_status" class="block text-sm font-medium text-gray-700">Filing Status:</label>
-                            <button type="button" onclick="openInfoModal('Filing Status', 'Your tax filing status (Single, Married Filing Jointly, or Head of Household) determines your standard deduction amount and your maximum statutory SGO credit cap ($1,700 for individuals, $3,400 for joint filers).')" class="text-teal-700 hover:text-teal-900 text-xs font-bold bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition">i</button>
+                            <button type="button" aria-label="More information: Filing Status" onclick="openInfoModal('Filing Status', 'Your tax filing status (Single, Married Filing Jointly, or Head of Household) determines your standard deduction amount and your maximum statutory SGO credit cap ($1,700 for individuals, $3,400 for joint filers).')" class="text-teal-700 hover:text-teal-900 text-xs font-bold bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition">i</button>
                         </div>
                         <select id="filing_status" name="filing_status" required
                                 class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
@@ -76,20 +77,20 @@
                     <div>
                         <div class="flex justify-between items-center mb-1">
                             <label for="agi" class="block text-sm font-medium text-gray-700">Estimated Annual AGI ($):</label>
-                            <button type="button" onclick="openInfoModal('Adjusted Gross Income (AGI)', 'Your total gross income (wages, dividends, business income, capital gains) minus specific adjustments like student loan interest or retirement contributions. Look at Line 11 of your prior year Form 1040 for reference.')" class="text-teal-700 hover:text-teal-900 text-xs font-bold bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition">i</button>
+                            <button type="button" aria-label="More information: Adjusted Gross Income (AGI)" onclick="openInfoModal('Adjusted Gross Income (AGI)', 'Your total gross income (wages, dividends, business income, capital gains) minus specific adjustments like student loan interest or retirement contributions. Look at Line 11 of your prior year Form 1040 for reference.')" class="text-teal-700 hover:text-teal-900 text-xs font-bold bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition">i</button>
                         </div>
-                        <input type="number" id="agi" name="agi" placeholder="e.g. 85000" required
+                        <input type="number" id="agi" name="agi" min="0" placeholder="e.g. 85000" required
                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
                     </div>
 
                     <div>
                         <div class="flex justify-between items-center mb-1">
                             <label for="deduction_type" class="block text-sm font-medium text-gray-700">Deduction Method:</label>
-                            <button type="button" onclick="openInfoModal('Deduction Method', 'You can take the standard deduction (a fixed dollar amount set by the IRS based on your filing status) or itemize your specific deductions (mortgage interest, state/local taxes, charitable gifts). Most taxpayers use the standard deduction.')" class="text-teal-700 hover:text-teal-900 text-xs font-bold bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition">i</button>
+                            <button type="button" aria-label="More information: Deduction Method" onclick="openInfoModal('Deduction Method', 'You can take the standard deduction (a fixed dollar amount set by the IRS based on your filing status) or itemize your specific deductions (mortgage interest, state/local taxes, charitable gifts). Most taxpayers use the standard deduction.')" class="text-teal-700 hover:text-teal-900 text-xs font-bold bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition">i</button>
                         </div>
                         <select id="deduction_type" name="deduction_type" required
                                 class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
-                            <option value="standard">Standard Deduction (2026/2027 est.)</option>
+                            <option value="standard">Standard Deduction (2026 IRS amounts)</option>
                             <option value="itemized">Itemized Deductions</option>
                         </select>
                     </div>
@@ -97,18 +98,18 @@
                     <div id="itemized_container" class="hidden">
                         <div class="flex justify-between items-center mb-1">
                             <label for="itemized_amount" class="block text-sm font-medium text-gray-700">Total Itemized Deductions ($):</label>
-                            <button type="button" onclick="openInfoModal('Itemized Deductions', 'The sum of all your individual deductions combined on Schedule A, such as mortgage interest, medical expenses exceeding 7.5% of AGI, and charitable contributions.')" class="text-teal-700 hover:text-teal-900 text-xs font-bold bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition">i</button>
+                            <button type="button" aria-label="More information: Itemized Deductions" onclick="openInfoModal('Itemized Deductions', 'The sum of all your individual deductions combined on Schedule A, such as mortgage interest, medical expenses exceeding 7.5% of AGI, and charitable contributions.')" class="text-teal-700 hover:text-teal-900 text-xs font-bold bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition">i</button>
                         </div>
-                        <input type="number" id="itemized_amount" name="itemized_amount" placeholder="e.g. 18000"
+                        <input type="number" id="itemized_amount" name="itemized_amount" min="0" placeholder="e.g. 18000"
                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
                     </div>
 
                     <div>
                         <div class="flex justify-between items-center mb-1">
                             <label for="other_credits" class="block text-sm font-medium text-gray-700">Other Non-Refundable Credits ($):</label>
-                            <button type="button" onclick="openInfoModal('Other Non-Refundable Credits', 'Other tax credits you qualify for (such as the Child Tax Credit or education credits) that reduce your tax bill before your SGO credit is applied.')" class="text-teal-700 hover:text-teal-900 text-xs font-bold bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition">i</button>
+                            <button type="button" aria-label="More information: Other Non-Refundable Credits" onclick="openInfoModal('Other Non-Refundable Credits', 'Other tax credits you qualify for (such as the Child Tax Credit or education credits) that reduce your tax bill before your SGO credit is applied.')" class="text-teal-700 hover:text-teal-900 text-xs font-bold bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition">i</button>
                         </div>
-                        <input type="number" id="other_credits" name="other_credits" placeholder="e.g. 2000" value="0"
+                        <input type="number" id="other_credits" name="other_credits" min="0" placeholder="e.g. 2000" value="0"
                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
                     </div>
 
@@ -124,25 +125,25 @@
                 <div>
                     <div class="flex justify-between items-center mb-4 border-b border-teal-800 pb-2">
                         <h3 class="text-xl font-bold text-teal-300">Your SGO Credit Analysis</h3>
-                        <button type="button" onclick="openInfoModal('SGO Credit Analysis', 'This breakdown calculates your estimated taxable income and total tax liability to determine your exact recommended donation ceiling under Section 25F.')" class="text-teal-300 hover:text-white text-xs font-bold bg-teal-900 hover:bg-teal-800 px-2 py-0.5 rounded-full transition border border-teal-700">i</button>
+                        <button type="button" aria-label="More information: SGO Credit Analysis" onclick="openInfoModal('SGO Credit Analysis', 'This breakdown calculates your estimated taxable income and total tax liability to determine your exact recommended donation ceiling under Section 25F.')" class="text-teal-300 hover:text-white text-xs font-bold bg-teal-900 hover:bg-teal-800 px-2 py-0.5 rounded-full transition border border-teal-700">i</button>
                     </div>
                     
                     <div class="space-y-4 text-sm">
                         <div class="flex justify-between items-center">
-                            <span class="text-teal-200 flex items-center">Estimated Taxable Income: <button type="button" onclick="openInfoModal('Taxable Income', 'Your Adjusted Gross Income minus your standard or itemized deduction. This is the amount of income subject to federal income tax brackets.')" class="ml-2 text-teal-300 hover:text-white text-[10px] font-bold bg-teal-900 px-1.5 py-0.5 rounded-full">i</button></span>
+                            <span class="text-teal-200 flex items-center">Estimated Taxable Income: <button type="button" aria-label="More information: Taxable Income" onclick="openInfoModal('Taxable Income', 'Your Adjusted Gross Income minus your standard or itemized deduction. This is the amount of income subject to federal income tax brackets.')" class="ml-2 text-teal-300 hover:text-white text-[10px] font-bold bg-teal-900 px-1.5 py-0.5 rounded-full">i</button></span>
                             <span id="res_taxable_income" class="font-semibold text-white">$0</span>
                         </div>
                         <div class="flex justify-between items-center">
-                            <span class="text-teal-200 flex items-center">Total Tax Liability: <button type="button" onclick="openInfoModal('Total Tax Liability', 'Your total federal income tax bill for the year before factoring in money withheld from your paychecks (equivalent to Line 24 on Form 1040).')" class="ml-2 text-teal-300 hover:text-white text-[10px] font-bold bg-teal-900 px-1.5 py-0.5 rounded-full">i</button></span>
+                            <span class="text-teal-200 flex items-center">Total Tax Liability: <button type="button" aria-label="More information: Total Tax Liability" onclick="openInfoModal('Total Tax Liability', 'Your total federal income tax bill for the year before factoring in money withheld from your paychecks (equivalent to Line 24 on Form 1040).')" class="ml-2 text-teal-300 hover:text-white text-[10px] font-bold bg-teal-900 px-1.5 py-0.5 rounded-full">i</button></span>
                             <span id="res_total_tax" class="font-semibold text-white">$0</span>
                         </div>
                         <div class="flex justify-between items-center">
-                            <span class="text-teal-200 flex items-center">Maximum Statutory Cap: <button type="button" onclick="openInfoModal('Statutory SGO Cap', 'The absolute maximum federal limit set by Section 25F: $1,700 for single filers or $3,400 for married couples filing jointly.')" class="ml-2 text-teal-300 hover:text-white text-[10px] font-bold bg-teal-900 px-1.5 py-0.5 rounded-full">i</button></span>
+                            <span class="text-teal-200 flex items-center">Maximum Statutory Cap: <button type="button" aria-label="More information: Statutory SGO Cap" onclick="openInfoModal('Statutory SGO Cap', 'The absolute maximum federal limit set by Section 25F: $1,700 for single filers or $3,400 for married couples filing jointly.')" class="ml-2 text-teal-300 hover:text-white text-[10px] font-bold bg-teal-900 px-1.5 py-0.5 rounded-full">i</button></span>
                             <span id="res_sgo_cap" class="font-semibold text-teal-300">$1,700</span>
                         </div>
                         
                         <div class="bg-teal-900/60 p-4 rounded-lg border border-teal-700 mt-6 text-center">
-                            <p class="text-xs uppercase tracking-widest text-teal-300 mb-1">Recommended Donation <button type="button" onclick="openInfoModal('Recommended Donation', 'The optimal amount to donate to Homeroom Heroes. It matches your total tax liability or the statutory cap—whichever is lower—so you get 100% of your money back as a tax credit.')" class="text-teal-300 hover:text-white text-[10px] font-bold bg-teal-800 px-1.5 py-0.5 rounded-full">i</button></p>
+                            <p class="text-xs uppercase tracking-widest text-teal-300 mb-1">Recommended Donation <button type="button" aria-label="More information: Recommended Donation" onclick="openInfoModal('Recommended Donation', 'The optimal amount to donate to Homeroom Heroes. It matches your total tax liability or the statutory cap—whichever is lower—so you get 100% of your money back as a tax credit.')" class="text-teal-300 hover:text-white text-[10px] font-bold bg-teal-800 px-1.5 py-0.5 rounded-full">i</button></p>
                             <p id="res_recommended_donation" class="text-3xl font-extrabold text-white">$0</p>
                             <p id="res_note" class="text-xs text-teal-200 mt-2">Enter your AGI and click calculate to view your target donation.</p>
                         </div>
@@ -150,7 +151,7 @@
                 </div>
 
                 <div class="mt-6 pt-4 border-t border-teal-800">
-                    <button onclick="redirectTo('/pages/sgo_donate.html')" id="proceedDonateBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-lg transition duration-300 shadow-md hidden">
+                    <button onclick="proceedToDonate()" id="proceedDonateBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-lg transition duration-300 shadow-md hidden">
                         Proceed to Donate & Claim Credit &rarr;
                     </button>
                     <p class="text-[11px] text-teal-300/80 text-center mt-3">*Estimates are for planning purposes under Section 25F rules. Unused credits carry forward for up to 5 years.</p>
@@ -161,9 +162,9 @@
     </main>
 
     <!-- Info Modal / I-Pane Component -->
-    <div id="infoModal" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex items-center justify-center p-4">
+    <div id="infoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white text-gray-900 rounded-lg shadow-xl max-w-md w-full p-6 relative border-t-4 border-teal-600">
-            <button onclick="closeInfoModal()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+            <button type="button" aria-label="Close" onclick="closeInfoModal()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
             <h3 id="modalTitle" class="text-lg font-bold text-teal-900 mb-2">Information</h3>
             <p id="modalBody" class="text-sm text-gray-600 leading-relaxed mb-6"></p>
             <button onclick="closeInfoModal()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 rounded-lg transition">Got it</button>
@@ -183,8 +184,17 @@
 
         function toggleMenu() {
             const menuItems = document.getElementById('menuItems');
-            menuItems.classList.toggle('hidden');
+            const isHidden = menuItems.classList.toggle('hidden');
+            document.getElementById('hamburgerButton').setAttribute('aria-expanded', String(!isHidden));
         }
+
+        // The hamburger is hidden at 1024px and wider (Tailwind "lg"), so close its menu if the window grows past that.
+        window.matchMedia('(min-width: 1024px)').addEventListener('change', function (e) {
+            if (e.matches) {
+                document.getElementById('menuItems').classList.add('hidden');
+                document.getElementById('hamburgerButton').setAttribute('aria-expanded', 'false');
+            }
+        });
 
         // I-Pane Modal Functions
         function openInfoModal(title, text) {
@@ -197,13 +207,12 @@
             document.getElementById('infoModal').classList.add('hidden');
         }
 
-        // Close modal when clicking outside of card content
-        window.onclick = function(event) {
-            const modal = document.getElementById('infoModal');
-            if (event.target === modal) {
-                closeInfoModal();
-            }
-        }
+        document.getElementById('infoModal').addEventListener('click', function (event) {
+            if (event.target === this) closeInfoModal();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') closeInfoModal();
+        });
 
         // Toggle itemized input visibility
         document.getElementById('deduction_type').addEventListener('change', function() {
@@ -215,69 +224,68 @@
             }
         });
 
-        // Simplified 2026/2027 Federal Tax Bracket & Standard Deduction Estimator logic
+        // 2026 federal figures (IRS Rev. Proc. 2025-32). Update these each year.
+        // Head of household bracket limits were not re-verified against the IRS table - please confirm.
+        const STANDARD_DEDUCTION = { single: 16100, joint: 32200, head: 24150 };
+        const SGO_CAP = { single: 1700, joint: 3400, head: 1700 };
+        // [upper limit of bracket, rate]
+        const BRACKETS = {
+            single: [[12400, 0.10], [50400, 0.12], [105700, 0.22], [201775, 0.24], [256225, 0.32], [640600, 0.35], [Infinity, 0.37]],
+            joint:  [[24800, 0.10], [100800, 0.12], [211400, 0.22], [403550, 0.24], [512450, 0.32], [768700, 0.35], [Infinity, 0.37]],
+            head:   [[17700, 0.10], [67450, 0.12], [105700, 0.22], [201750, 0.24], [256200, 0.32], [640600, 0.35], [Infinity, 0.37]]
+        };
+
+        let lastRecommended = 0;
+
+        function computeTax(taxableIncome, status) {
+            let tax = 0;
+            let lower = 0;
+            for (const [upper, rate] of BRACKETS[status]) {
+                if (taxableIncome > lower) {
+                    tax += (Math.min(taxableIncome, upper) - lower) * rate;
+                }
+                lower = upper;
+            }
+            return tax;
+        }
+
+        function formatMoney(n) {
+            return '$' + n.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0});
+        }
+
         function calculateTaxCredit() {
             const filingStatus = document.getElementById('filing_status').value;
-            const agi = parseFloat(document.getElementById('agi').value) || 0;
+            const agi = Math.max(0, parseFloat(document.getElementById('agi').value) || 0);
             const deductionType = document.getElementById('deduction_type').value;
-            const itemizedAmount = parseFloat(document.getElementById('itemized_amount').value) || 0;
-            const otherCredits = parseFloat(document.getElementById('other_credits').value) || 0;
+            const itemizedAmount = Math.max(0, parseFloat(document.getElementById('itemized_amount').value) || 0);
+            const otherCredits = Math.max(0, parseFloat(document.getElementById('other_credits').value) || 0);
 
-            // Standard deductions (approximate 2026 levels)
-            let standardDeduction = 15000;
-            let sgoCap = 1700;
+            const sgoCap = SGO_CAP[filingStatus];
+            const deduction = deductionType === 'itemized' ? itemizedAmount : STANDARD_DEDUCTION[filingStatus];
+            const taxableIncome = Math.max(0, agi - deduction);
 
-            if (filingStatus === 'joint') {
-                standardDeduction = 30000;
-                sgoCap = 3400;
-            } else if (filingStatus === 'head') {
-                standardDeduction = 22500;
-                sgoCap = 1700;
-            }
+            const taxLiability = computeTax(taxableIncome, filingStatus);
+            const netTaxLiability = Math.max(0, taxLiability - otherCredits);
+            const recommendedDonation = Math.min(netTaxLiability, sgoCap);
+            lastRecommended = recommendedDonation;
 
-            const deduction = deductionType === 'itemized' ? itemizedAmount : standardDeduction;
-            let taxableIncome = Math.max(0, agi - deduction);
+            document.getElementById('res_taxable_income').textContent = formatMoney(taxableIncome);
+            document.getElementById('res_total_tax').textContent = formatMoney(netTaxLiability);
+            document.getElementById('res_sgo_cap').textContent = formatMoney(sgoCap);
+            document.getElementById('res_recommended_donation').textContent = formatMoney(recommendedDonation);
 
-            // Simple progressive tax bracket approximation (2026 brackets)
-            let taxLiability = 0;
-            if (filingStatus === 'joint') {
-                if (taxableIncome <= 23200) {
-                    taxLiability = taxableIncome * 0.10;
-                } else if (taxableIncome <= 94300) {
-                    taxLiability = 2320 + (taxableIncome - 23200) * 0.12;
-                } else if (taxableIncome <= 201050) {
-                    taxLiability = 10852 + (taxableIncome - 94300) * 0.22;
-                } else {
-                    taxLiability = 34336.50 + (taxableIncome - 201050) * 0.24;
-                }
-            } else {
-                if (taxableIncome <= 11600) {
-                    taxLiability = taxableIncome * 0.10;
-                } else if (taxableIncome <= 47150) {
-                    taxLiability = 1160 + (taxableIncome - 11600) * 0.12;
-                } else if (taxableIncome <= 100525) {
-                    taxLiability = 5426 + (taxableIncome - 47150) * 0.22;
-                } else {
-                    taxLiability = 17168.50 + (taxableIncome - 100525) * 0.24;
-                }
-            }
-
-            let netTaxLiability = Math.max(0, taxLiability - otherCredits);
-            let recommendedDonation = Math.min(netTaxLiability, sgoCap);
-
-            // Update UI results
-            document.getElementById('res_taxable_income').textContent = '$' + taxableIncome.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0});
-            document.getElementById('res_total_tax').textContent = '$' + netTaxLiability.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0});
-            document.getElementById('res_sgo_cap').textContent = '$' + sgoCap.toLocaleString();
-            document.getElementById('res_recommended_donation').textContent = '$' + recommendedDonation.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0});
-            
             if (recommendedDonation > 0) {
-                document.getElementById('res_note').textContent = `You have enough tax liability to fully utilize a $${recommendedDonation.toLocaleString()} SGO credit!`;
-                document.getElementById('proceedDonateBtn').classList.remove('hidden');
+                document.getElementById('res_note').textContent = 'Based on your estimate, you could use up to ' + formatMoney(recommendedDonation) + ' of SGO credit this year.';
             } else {
                 document.getElementById('res_note').textContent = 'Your estimated tax liability is $0, but remember: unused credits carry forward for up to 5 years if your income changes!';
-                document.getElementById('proceedDonateBtn').classList.remove('hidden');
             }
+            document.getElementById('proceedDonateBtn').classList.remove('hidden');
+        }
+
+        function proceedToDonate() {
+            // Pass the recommended amount along so the donate form is pre-filled (donate minimum is $10)
+            const amount = Math.round(lastRecommended);
+            redirectTo('/pages/sgo_donate.html' + (amount >= 10 ? '?amount=' + amount : ''));
         }
     </script>
 </body>

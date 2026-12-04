@@ -4,23 +4,55 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Homeroom Heroes SGO - Donation Confirmed</title>
+    <meta name="robots" content="noindex, nofollow">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fraunces:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
     <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
     <link rel="stylesheet" href="/static/style.css"> 
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17482080573"></script>
+    <script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'AW-17482080573'); </script>
+    <style>
+        @media print {
+            header, footer, button, #receiptError { display: none !important; }
+            body { background: #fff !important; }
+        }
+    </style>
 </head>
 <body class="bg-gray-800 text-gray-50">
-    <header class="bg-gradient-to-r from-emerald-700 to-teal-900 text-white shadow-lg py-4 md:py-6">
+    <header class="bg-gradient-to-r from-emerald-700 to-teal-900 text-white shadow-lg py-4 md:py-6 relative">
         <div class="container mx-auto px-4 flex justify-between items-center">
-            <a href="/pages/sgo_home.html" class="flex items-center">
-                <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3">
-            </a>
-            <nav class="hidden md:flex ml-4">
-                <ul class="flex space-x-6 text-lg">
-                    <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition">SGO Home</a></li>
-                    <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition">Donate Again</a></li>
-                </ul>
-            </nav>
+            <div class="flex items-center">
+                <a href="/pages/sgo_home.html" class="flex items-center">
+                    <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3 flex-shrink-0">
+                </a>
+                <!-- Header links: shown from 1024px up (compact 1024-1279px, full size from 1280px) -->
+                <nav class="hidden lg:flex ml-4">
+                    <ul class="flex space-x-1 xl:space-x-8 text-[15px] xl:text-lg">
+                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">SGO Home</a></li>
+                        <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Donate &amp; Claim Credit</a></li>
+                        <li><a href="/pages/sgo_apply.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Apply for Tech</a></li>
+                        <li><a href="/pages/sgo_calculator.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Tax Estimator</a></li>
+                        <li><a href="/pages/homepage.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Teacher Wishlists</a></li>
+                    </ul>
+                </nav>
+            </div>
+
+            <!-- Hamburger: appears only when the header links above are hidden (below 1024px).
+                 It lists those same pages and nothing else. -->
+            <div class="relative lg:hidden">
+                <button id="hamburgerButton" type="button" aria-label="Open menu" aria-controls="menuItems" aria-expanded="false" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
+
+                <div class="menu-items absolute right-0 top-full mt-2 w-64 bg-teal-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
+                    <ul class="flex flex-col text-base p-1">
+                        <li><a href="/pages/sgo_home.html" class="listButton block">SGO Home</a></li>
+                        <li><a href="/pages/sgo_donate.html" class="listButton block">Donate &amp; Claim Credit</a></li>
+                        <li><a href="/pages/sgo_apply.html" class="listButton block">Apply for Tech</a></li>
+                        <li><a href="/pages/sgo_calculator.html" class="listButton block">Tax Estimator</a></li>
+                        <li><a href="/pages/homepage.html" class="listButton block">Teacher Wishlists</a></li>
+                    </ul>
+                </div>
+            </div>
         </div>
     </header>
     
@@ -33,6 +65,7 @@
                 <span class="bg-teal-100 text-teal-800 text-xs font-bold uppercase tracking-widest py-1 px-3 rounded-full">Official Section 25F Receipt</span>
                 <h2 class="text-3xl font-bold text-teal-900 mt-2">Thank You for Your Contribution!</h2>
                 <p class="text-gray-600 text-sm mt-1">A copy of this written acknowledgment has been sent to your email.</p>
+                <p id="receiptError" class="hidden mt-3 text-sm bg-yellow-50 text-yellow-800 border border-yellow-200 rounded p-3">We couldn't load your receipt details on this page. Please check your email for the full receipt, or contact us if you don't see it.</p>
             </div>
 
             <!-- IRS Compliance Receipt Box -->
@@ -79,29 +112,61 @@
         </section>
     </main>
 
+    <footer class="bg-gray-800 text-white py-6 mt-8 rounded-t-lg shadow-inner text-center">
+        <div class="container mx-auto px-4 text-sm">
+            <p>&copy; 2026 Homeroom Heroes. SGO Wing. All rights reserved.</p>
+        </div>
+    </footer>
+
     <script>
+        function toggleMenu() {
+            const menuItems = document.getElementById('menuItems');
+            const isHidden = menuItems.classList.toggle('hidden');
+            document.getElementById('hamburgerButton').setAttribute('aria-expanded', String(!isHidden));
+        }
+
+        // The hamburger is hidden at 1024px and wider (Tailwind "lg"), so close its menu if the window grows past that.
+        window.matchMedia('(min-width: 1024px)').addEventListener('change', function (e) {
+            if (e.matches) {
+                document.getElementById('menuItems').classList.add('hidden');
+                document.getElementById('hamburgerButton').setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        function showReceiptError() {
+            ['rec_donor_name', 'rec_donor_id', 'rec_state', 'rec_amount', 'rec_date'].forEach(function (id) {
+                document.getElementById(id).textContent = 'Unavailable';
+            });
+            document.getElementById('receiptError').classList.remove('hidden');
+        }
+
         // Fetch Stripe session receipt details using ?session_id=... from URL
         async function loadReceiptDetails() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const sessionId = urlParams.get('session_id');
-            if (!sessionId) return;
+            const sessionId = new URLSearchParams(window.location.search).get('session_id');
+            if (!sessionId) {
+                showReceiptError();
+                return;
+            }
 
             try {
-                const response = await fetch(`/api/sgo/receipt/${sessionId}`);
-                if (response.ok) {
-                    const data = await response.json();
-                    document.getElementById('rec_donor_name').textContent = data.donor_name;
-                    document.getElementById('rec_donor_id').textContent = data.unique_donor_number;
-                    document.getElementById('rec_state').textContent = data.target_state;
-                    document.getElementById('rec_amount').textContent = '$' + parseFloat(data.amount).toFixed(2);
-                    document.getElementById('rec_date').textContent = data.date;
+                const response = await fetch('/api/sgo/receipt/' + encodeURIComponent(sessionId));
+                if (!response.ok) {
+                    showReceiptError();
+                    return;
                 }
+                const data = await response.json();
+                document.getElementById('rec_donor_name').textContent = data.donor_name;
+                document.getElementById('rec_donor_id').textContent = data.unique_donor_number;
+                document.getElementById('rec_state').textContent = data.target_state;
+                document.getElementById('rec_amount').textContent = '$' + parseFloat(data.amount).toFixed(2);
+                document.getElementById('rec_date').textContent = data.date;
             } catch (error) {
                 console.error('Error loading receipt:', error);
+                showReceiptError();
             }
         }
 
-        window.onload = loadReceiptDetails;
+        document.addEventListener('DOMContentLoaded', loadReceiptDetails);
     </script>
 </body>
 </html>

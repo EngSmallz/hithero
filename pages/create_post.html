@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Homeroom Heroes - Create New Post</title>
+    <meta name="robots" content="noindex, nofollow">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fraunces:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
     <!-- Note: Favicon path remains as a placeholder -->
     <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
     <link rel="stylesheet" href="/static/style.css">
@@ -35,9 +36,9 @@
             </div>
 
             <div class="relative">
-                <button id="hamburgerButton" class="text-white text-3xl focus:outline-none **md:hidden**" onclick="toggleMenu()">☰</button>
+                <button id="hamburgerButton" type="button" aria-label="Open menu" aria-controls="menuItems" aria-expanded="false" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
 
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden **md:hidden**" id="menuItems">
+                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
                     
                     <nav class="md:hidden">
                         <ul class="flex flex-col text-base p-1">
@@ -47,7 +48,7 @@
                             <li><a href="/pages/about.html" class="listButton block">About</a></li>
                             <li><a href="/pages/contact.html" class="listButton block">Contact</a></li>
                             <li><a href="/pages/partners.html" class="listButton block">Partners</a></li>
-                            <hr class="my-1 border-green-700"> </ul>
+                            <li aria-hidden="true"><hr class="my-1 border-green-700"></li> </ul>
                     </nav>
                     
                     <button id="loginButton" class="listButton hidden" onclick="redirectTo('/pages/login.html')">Login</button>
@@ -60,9 +61,9 @@
         </div>
     </header>
 
-    <main class="container mx-auto px-4 py-8">
+    <main class="hidden container mx-auto px-4 py-8">
         <section class="max-w-4xl mx-auto">
-            <h2 class="text-4xl font-extrabold text-white mb-8 border-b border-green-700 pb-4">Start a New Discussion</h2>
+            <h1 class="text-4xl font-extrabold text-white mb-8 border-b border-green-700 pb-4">Start a New Discussion</h1>
 
             <div class="mb-6">
                 <button 
@@ -79,7 +80,7 @@
             
             <div class="bg-white p-8 rounded-xl shadow-2xl text-gray-800">
                 
-                <div id="message-box" class="message-box hidden p-4 mb-6 rounded-lg shadow-md transition duration-300">
+                <div id="message-box" role="status" aria-live="polite" class="message-box hidden p-4 mb-6 rounded-lg shadow-md transition duration-300">
                     <p id="message-text" class="font-medium"></p>
                 </div>
 
@@ -134,32 +135,28 @@
 
     <footer class="bg-gray-800 text-white py-6 mt-8 rounded-t-lg shadow-inner text-center">
         <div class="container mx-auto px-4 text-sm">
-            <p>&copy; 2024 Homeroom Heroes. All rights reserved.</p>
+            <p>&copy; <span class="js-year">2024</span> Homeroom Heroes. All rights reserved.</p>
         </div>
     </footer>
 
     <script>
-        // Helper function for redirection
-        function redirectTo(url) {
+function redirectTo(url) {
             window.location.href = url;
         }
 
-        // Function to toggle the mobile menu visibility
         function toggleMenu() {
-            var menuItems = document.getElementById('menuItems');
-            // This robustly toggles Tailwind's 'hidden' class
-            menuItems.classList.toggle('hidden');
+            const menuItems = document.getElementById('menuItems');
+            const isHidden = menuItems.classList.toggle('hidden');
+            document.getElementById('hamburgerButton').setAttribute('aria-expanded', String(!isHidden));
+            // Refresh the account buttons whenever the menu is opened
+            if (!isHidden) {
+                checkAuthentication();
+            }
         }
 
-        // Function to check user authentication role and display relevant buttons
+        // Show the right account buttons in the hamburger menu for the logged-in role
         async function checkAuthentication() {
-            // First, hide ALL dynamic buttons and remove any explicit display styles (like 'block')
-            const buttons = [
-                'loginButton', 'logoutButton', 'mypageButton',
-                'validationButton',
-                'forumButton'
-            ];
-
+            const buttons = ['loginButton', 'logoutButton', 'mypageButton', 'validationButton', 'forumButton'];
             buttons.forEach(id => {
                 const button = document.getElementById(id);
                 if (button) {
@@ -167,84 +164,74 @@
                     button.classList.remove('block');
                 }
             });
+            const show = id => {
+                const button = document.getElementById(id);
+                if (button) {
+                    button.classList.remove('hidden');
+                    button.classList.add('block');
+                }
+            };
 
-            let userRole = null; // Default to no role
-
+            let userRole = null;
             try {
                 const response = await fetch('/api/profile/');
                 if (response.ok) {
                     const data = await response.json();
                     if (data && data.user_role) {
                         userRole = data.user_role;
-                    } else {
-                        console.warn('Profile data missing user_role or is null:', data);
                     }
-                } else {
-                    console.error('Failed to fetch profile. Status:', response.status);
                 }
             } catch (error) {
-                console.error('Network or parsing error fetching user profile:', error);
+                console.error('Error fetching user profile:', error);
             }
 
-            // Based on the determined role, show specific buttons by removing 'hidden' and adding 'block'
             if (userRole === 'teacher') {
-                document.getElementById('mypageButton').classList.remove('hidden');
-                document.getElementById('mypageButton').classList.add('block');
-                document.getElementById('validationButton').classList.remove('hidden');
-                document.getElementById('validationButton').classList.add('block');
-                document.getElementById('forumButton').classList.remove('hidden');
-                document.getElementById('forumButton').classList.add('block');
-                document.getElementById('logoutButton').classList.remove('hidden');
-                document.getElementById('logoutButton').classList.add('block');
+                ['mypageButton', 'forumButton', 'validationButton', 'logoutButton'].forEach(show);
             } else if (userRole === 'admin') {
-                document.getElementById('forumButton').classList.remove('hidden');
-                document.getElementById('forumButton').classList.add('block');
-                document.getElementById('validationButton').classList.remove('hidden');
-                document.getElementById('validationButton').classList.add('block');
-                document.getElementById('logoutButton').classList.remove('hidden');
-                document.getElementById('logoutButton').classList.add('block');
+                ['forumButton', 'validationButton', 'logoutButton'].forEach(show);
             } else {
-                // Default: show login if no specific role or an error occurred (unauthenticated)
-                document.getElementById('loginButton').classList.remove('hidden');
-                document.getElementById('loginButton').classList.add('block');
+                show('loginButton');
             }
         }
 
-        // Function to log out the user
         async function logout() {
             try {
-                const response = await fetch(`/profile/logout/`, {
+                const response = await fetch('/profile/logout/', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                 });
-                window.location.href = '/'; // Redirect to root after logout
+                if (response.ok) {
+                    window.location.href = '/';
+                } else {
+                    console.error('Logout failed:', response.status);
+                    alert('Logout failed. Please try again.');
+                }
             } catch (error) {
                 console.error('Error during logout:', error);
+                alert('An error occurred during logout. Please try again.');
             }
         }
 
-        // Function to redirect to my page
         async function mypage() {
             try {
                 const response = await fetch('/profile/myinfo/', {
                     method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                 });
                 if (response.ok) {
                     window.location.href = '/pages/teacher.html';
                 } else {
-                    console.error('Error:', response.status);
-                    window.location.href = '/'; // Redirect to home or login if error
+                    console.error('Error fetching my page info:', response.status);
+                    window.location.href = '/';
                 }
             } catch (error) {
                 console.error('Error fetching my page info:', error);
-                window.location.href = '/'; // Redirect to home or login on network error
+                window.location.href = '/';
             }
         }
+
+        // Keep the footer copyright year current
+        document.querySelectorAll('.js-year').forEach(el => { el.textContent = new Date().getFullYear(); });
 
         // --- Utility Functions for Form Handling ---
 
@@ -318,7 +305,7 @@
                 }
                 
                 // Success: User is logged in and has an allowed role ('admin' or 'teacher').
-                console.log('Permission granted. User role:', userRole);
+                document.querySelector('main').classList.remove('hidden');
 
             } catch (error) {
                 // Case 3: Network error or JSON parsing failure

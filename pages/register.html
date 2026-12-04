@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Homeroom Heroes - Register</title>
+    <meta name="description" content="Register as a teacher with Homeroom Heroes to create a classroom wishlist and receive community support.">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fraunces:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
     <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <link rel="stylesheet" href="/static/style.css"> 
@@ -36,9 +37,9 @@
             </div>
 
             <div class="relative">
-                <button id="hamburgerButton" class="text-white text-3xl focus:outline-none **md:hidden**" onclick="toggleMenu()">☰</button>
+                <button id="hamburgerButton" type="button" aria-label="Open menu" aria-controls="menuItems" aria-expanded="false" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
 
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden **md:hidden**" id="menuItems">
+                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
                     
                     <nav class="md:hidden">
                         <ul class="flex flex-col text-base p-1">
@@ -48,7 +49,7 @@
                             <li><a href="/pages/about.html" class="listButton block">About</a></li>
                             <li><a href="/pages/contact.html" class="listButton block">Contact</a></li>
                             <li><a href="/pages/partners.html" class="listButton block">Partners</a></li>
-                            <hr class="my-1 border-green-700"> </ul>
+                            <li aria-hidden="true"><hr class="my-1 border-green-700"></li> </ul>
                     </nav>
                     
                     <button id="loginButton" class="listButton hidden" onclick="redirectTo('/pages/login.html')">Login</button>
@@ -63,37 +64,37 @@
     
     <main class="container mx-auto px-4 py-8">
         <section class="bg-white p-8 rounded-lg shadow-md text-gray-800 max-w-2xl mx-auto">
-            <h2 class="text-3xl font-bold text-green-800 mb-4 text-center">User Registration</h2>
+            <h1 class="text-3xl font-bold text-green-800 mb-4 text-center">User Registration</h1>
             <p class="text-gray-700 text-lg mb-6 text-center">Please fill out the form below. If your school is not present in the list, please go to the <a href="/pages/contact.html" class="text-blue-600 hover:text-blue-800 font-medium transition duration-300 ease-in-out">Contact page</a> and send us a message.</p>
 
             <form id="registration-form" method="post" class="space-y-4">
                 <div>
                     <label for="name" class="block text-lg font-medium text-gray-700 mb-2">Name:</label>
-                    <input type="text" id="name" name="name" required
+                    <input type="text" id="name" name="name" autocomplete="name" required
                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
                 </div>
 
                 <div>
                     <label for="email" class="block text-lg font-medium text-gray-700 mb-2">Email:</label>
-                    <input type="email" id="email" name="email" required
+                    <input type="email" id="email" name="email" autocomplete="email" required
                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
                 </div>
 
                 <div>
                     <label for="phone_number" class="block text-lg font-medium text-gray-700 mb-2">Phone Number:</label>
-                    <input type="text" id="phone_number" name="phone_number" required
+                    <input type="tel" id="phone_number" name="phone_number" autocomplete="tel" required
                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
                 </div>
 
                 <div>
                     <label for="password" class="block text-lg font-medium text-gray-700 mb-2">Password:</label>
-                    <input type="password" id="password" name="password" required
+                    <input type="password" id="password" name="password" autocomplete="new-password" required
                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
                 </div>
 
                 <div>
                     <label for="confirm_password" class="block text-lg font-medium text-gray-700 mb-2">Confirm Password:</label>
-                    <input type="password" id="confirm_password" name="confirm_password" required
+                    <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" required
                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
                 </div>
 
@@ -156,7 +157,7 @@
                             class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
                         Submit
                     </button>
-                    <button id="loginButton" type="button" onclick="redirectTo('/pages/login.html')"
+                    <button id="loginLinkButton" type="button" onclick="redirectTo('/pages/login.html')"
                             class="w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
                         Login
                     </button>
@@ -167,30 +168,44 @@
 
     <footer class="bg-gray-800 text-white py-6 mt-8 rounded-t-lg shadow-inner text-center">
         <div class="container mx-auto px-4 text-sm">
-            <p>&copy; 2024 Homeroom Heroes. All rights reserved.</p>
+            <p>&copy; <span class="js-year">2024</span> Homeroom Heroes. All rights reserved.</p>
         </div>
     </footer>
 
     <script>
-        function redirectTo(url) {
+function redirectTo(url) {
             window.location.href = url;
         }
 
-        // This function dynamically shows/hides menu items based on user authentication and role.
-        async function checkAuthentication() {
+        function toggleMenu() {
             const menuItems = document.getElementById('menuItems');
-            // Hide all dynamic buttons first to prevent flicker
+            const isHidden = menuItems.classList.toggle('hidden');
+            document.getElementById('hamburgerButton').setAttribute('aria-expanded', String(!isHidden));
+            // Refresh the account buttons whenever the menu is opened
+            if (!isHidden) {
+                checkAuthentication();
+            }
+        }
+
+        // Show the right account buttons in the hamburger menu for the logged-in role
+        async function checkAuthentication() {
             const buttons = ['loginButton', 'logoutButton', 'mypageButton', 'validationButton', 'forumButton'];
             buttons.forEach(id => {
                 const button = document.getElementById(id);
                 if (button) {
                     button.classList.add('hidden');
-                    button.classList.remove('block'); // Ensure 'block' is removed
+                    button.classList.remove('block');
                 }
             });
+            const show = id => {
+                const button = document.getElementById(id);
+                if (button) {
+                    button.classList.remove('hidden');
+                    button.classList.add('block');
+                }
+            };
 
             let userRole = null;
-
             try {
                 const response = await fetch('/api/profile/');
                 if (response.ok) {
@@ -201,53 +216,25 @@
                 }
             } catch (error) {
                 console.error('Error fetching user profile:', error);
-                // If there's an error fetching profile, assume not logged in.
             }
 
-            // Show buttons based on user role
             if (userRole === 'teacher') {
-                document.getElementById('logoutButton')?.classList.remove('hidden');
-                document.getElementById('logoutButton')?.classList.add('block');
-                document.getElementById('mypageButton')?.classList.remove('hidden');
-                document.getElementById('mypageButton')?.classList.add('block');
-                document.getElementById('forumButton').classList.remove('hidden');
-                document.getElementById('forumButton').classList.add('block'); // Make it display as a block
-                document.getElementById('validationButton')?.classList.remove('hidden');
-                document.getElementById('validationButton')?.classList.add('block');
+                ['mypageButton', 'forumButton', 'validationButton', 'logoutButton'].forEach(show);
             } else if (userRole === 'admin') {
-                document.getElementById('logoutButton')?.classList.remove('hidden');
-                document.getElementById('logoutButton')?.classList.add('block');
-                document.getElementById('validationButton')?.classList.remove('hidden');
-                document.getElementById('validationButton')?.classList.add('block');
-                document.getElementById('forumButton').classList.remove('hidden');
-                document.getElementById('forumButton').classList.add('block'); // Make it display as a block
+                ['forumButton', 'validationButton', 'logoutButton'].forEach(show);
             } else {
-                // Not logged in or unknown role, show login button (if it's the one in the dropdown)
-                document.getElementById('loginButton')?.classList.remove('hidden');
-                document.getElementById('loginButton')?.classList.add('block');
-            }
-        }
-
-        function toggleMenu() {
-            const menuItems = document.getElementById('menuItems');
-            // Use classList.toggle for Tailwind's hidden utility
-            menuItems.classList.toggle('hidden');
-            // If the menu is now shown, update authentication buttons
-            if (!menuItems.classList.contains('hidden')) {
-                checkAuthentication();
+                show('loginButton');
             }
         }
 
         async function logout() {
             try {
-                const response = await fetch(`/profile/logout/`, {
+                const response = await fetch('/profile/logout/', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                 });
                 if (response.ok) {
-                    window.location.href = '/'; // Redirect to root after successful logout
+                    window.location.href = '/';
                 } else {
                     console.error('Logout failed:', response.status);
                     alert('Logout failed. Please try again.');
@@ -262,21 +249,22 @@
             try {
                 const response = await fetch('/profile/myinfo/', {
                     method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                 });
                 if (response.ok) {
                     window.location.href = '/pages/teacher.html';
                 } else {
                     console.error('Error fetching my page info:', response.status);
-                    window.location.href = '/'; // Redirect to homepage or login if error
+                    window.location.href = '/';
                 }
             } catch (error) {
                 console.error('Error fetching my page info:', error);
-                window.location.href = '/'; // Redirect to homepage or login if error
+                window.location.href = '/';
             }
         }
+
+        // Keep the footer copyright year current
+        document.querySelectorAll('.js-year').forEach(el => { el.textContent = new Date().getFullYear(); });
 
         async function populateStatesDropdown() {
             try {
@@ -307,7 +295,7 @@
                     document.getElementById("school").innerHTML = '<option value="" disabled selected>Choose school</option>';
                     return;
                 }
-                const response = await fetch(`/api/get_counties/${selectedState}`);
+                const response = await fetch(`/api/get_counties/${encodeURIComponent(selectedState)}`);
                 if (!response.ok) throw new Error('Network response was not ok.');
                 const counties = await response.json();
                 const countyDropdown = document.getElementById("county");
@@ -337,7 +325,7 @@
                     document.getElementById("school").innerHTML = '<option value="" disabled selected>Choose school</option>';
                     return;
                 }
-                const response = await fetch(`/api/get_districts/${selectedState}/${selectedCounty}`);
+                const response = await fetch(`/api/get_districts/${encodeURIComponent(selectedState)}/${encodeURIComponent(selectedCounty)}`);
                 if (!response.ok) throw new Error('Network response was not ok.');
                 const districts = await response.json();
                 const districtDropdown = document.getElementById("district");
@@ -366,7 +354,7 @@
                     document.getElementById("school").innerHTML = '<option value="" disabled selected>Choose school</option>';
                     return;
                 }
-                const response = await fetch(`/api/get_schools/${selectedState}/${selectedCounty}/${selectedDistrict}`);
+                const response = await fetch(`/api/get_schools/${encodeURIComponent(selectedState)}/${encodeURIComponent(selectedCounty)}/${encodeURIComponent(selectedDistrict)}`);
                 if (!response.ok) throw new Error('Network response was not ok.');
                 const schools = await response.json();
                 const schoolDropdown = document.getElementById("school");
@@ -404,33 +392,53 @@
             const registrationForm = document.getElementById("registration-form");
             const submitButton = document.getElementById("submitButton");
 
-            submitButton.addEventListener("click", async function (event) {
+            const termsModal = document.getElementById('termsConditionsModal');
+            termsModal.addEventListener('click', function (event) {
+                if (event.target === termsModal) closeTermsConditions();
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') closeTermsConditions();
+            });
+
+            registrationForm.addEventListener("submit", async function (event) {
                 event.preventDefault();
 
-                // Basic front-end password validation
+                // Enforce the required fields and email format
+                if (!registrationForm.checkValidity()) {
+                    registrationForm.reportValidity();
+                    return;
+                }
+
                 const password = document.getElementById('password').value;
                 const confirmPassword = document.getElementById('confirm_password').value;
                 if (password !== confirmPassword) {
                     alert('Passwords do not match! Please ensure both password fields are identical.');
-                    return; // Stop form submission
+                    return;
                 }
 
-                // Check terms and conditions checkbox
-                const termsCheckbox = document.getElementById('termsCheckbox');
-                if (!termsCheckbox.checked) {
+                if (!document.getElementById('termsCheckbox').checked) {
                     alert('You must agree to the Terms and Conditions to register.');
                     return;
                 }
 
-                const formData = new FormData(registrationForm);
-
-                // Include the reCAPTCHA response in your form data
+                if (typeof grecaptcha === 'undefined') {
+                    alert('The reCAPTCHA could not load. Please refresh the page and try again.');
+                    return;
+                }
                 const recaptchaResponse = grecaptcha.getResponse();
                 if (!recaptchaResponse) {
                     alert('Please complete the reCAPTCHA verification.');
-                    return; // Stop form submission
+                    return;
                 }
-                formData.append('recaptcha_response', recaptchaResponse); // Correct form field name
+
+                const formData = new FormData(registrationForm);
+                formData.append('recaptcha_response', recaptchaResponse);
+
+                // Disable while in flight so a double-click can't register twice
+                const originalLabel = submitButton.textContent;
+                submitButton.disabled = true;
+                submitButton.textContent = 'Submitting...';
+                submitButton.classList.add('opacity-60', 'cursor-not-allowed');
 
                 try {
                     const response = await fetch("/profile/register/", {
@@ -438,38 +446,38 @@
                         body: formData,
                     });
 
-                    // Parse JSON response. FastAPI's HTTPException returns JSON.
+                    // FastAPI's HTTPException returns JSON
                     let data;
                     try {
                         data = await response.json();
                     } catch (jsonError) {
-                        // If response is not JSON (e.g., a server crash returning plain text/HTML)
                         console.error('Server response was not valid JSON:', jsonError);
-                        // Fallback for non-JSON responses
                         alert(`An unexpected error occurred. Server responded with status: ${response.status}. Please try again later.`);
                         grecaptcha.reset();
                         return;
                     }
 
-
                     if (response.ok) {
-                        // Success: Prioritize 'detail' for more descriptive message
                         alert(data.detail || data.message || 'Registration successful! Check your email.');
-                        window.location.href = '/pages/homepage.html'; // Or a confirmation page
-                    } else {
-                        // Error: Prioritize 'detail' for specific error messages
-                        // Fallback to 'message' then generic error if 'detail' isn't there
-                        alert(data.detail || data.message || `Registration failed with status: ${response.status}. Please try again.`);
-                        grecaptcha.reset(); // Reset reCAPTCHA after a failed attempt
+                        window.location.href = '/pages/homepage.html';
+                        return;
                     }
+                    alert(data.detail || data.message || `Registration failed with status: ${response.status}. Please try again.`);
+                    grecaptcha.reset();
                 } catch (error) {
                     console.error('Network or unhandled JavaScript error:', error);
-                    // Provide a more informative error message for network issues or unhandled JS errors
                     alert(`A network error occurred or the server is unreachable. Please check your internet connection and try again. Error: ${error.message || error}`);
-                    grecaptcha.reset(); // Reset reCAPTCHA on unhandled error
+                    if (typeof grecaptcha !== 'undefined') grecaptcha.reset();
+                } finally {
+                    if (!window.location.href.endsWith('/pages/homepage.html')) {
+                        submitButton.disabled = false;
+                        submitButton.textContent = originalLabel;
+                        submitButton.classList.remove('opacity-60', 'cursor-not-allowed');
+                    }
                 }
             });
         });
+
     </script>
 </body>
 </html>

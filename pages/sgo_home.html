@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Homeroom Heroes SGO - Federal Scholarship Tax Credits & Student Tech</title>
+    <meta name="description" content="Redirect up to $1,700 (single) or $3,400 (joint) of your federal taxes to student laptops through Homeroom Heroes, an IRC Section 25F scholarship granting organization.">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fraunces:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -20,33 +21,33 @@
         <div class="container mx-auto px-4 flex justify-between items-center">
             <div class="flex items-center">
                 <a href="/pages/sgo_home.html" class="flex items-center">
-                    <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3">
+                    <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3 flex-shrink-0">
                 </a>
-                <nav class="hidden md:flex ml-4">
-                    <ul class="flex space-x-4 md:space-x-8 text-lg">
-                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">SGO Home</a></li>
-                        <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Donate & Claim Credit</a></li>
-                        <li><a href="/pages/sgo_apply.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Apply for Tech</a></li>
-                        <li><a href="/pages/sgo_calculator.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Tax Estimator</a></li>
-                        <li><a href="/pages/homepage.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Teacher Wishlists</a></li>
+                <!-- Header links: shown from 1024px up (compact 1024-1279px, full size from 1280px) -->
+                <nav class="hidden lg:flex ml-4">
+                    <ul class="flex space-x-1 xl:space-x-8 text-[15px] xl:text-lg">
+                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">SGO Home</a></li>
+                        <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Donate &amp; Claim Credit</a></li>
+                        <li><a href="/pages/sgo_apply.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Apply for Tech</a></li>
+                        <li><a href="/pages/sgo_calculator.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Tax Estimator</a></li>
+                        <li><a href="/pages/homepage.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Teacher Wishlists</a></li>
                     </ul>
                 </nav>
             </div>
 
-            <div class="relative">
-                <button id="hamburgerButton" class="text-white text-3xl focus:outline-none md:hidden" onclick="toggleMenu()">☰</button>
+            <!-- Hamburger: appears only when the header links above are hidden (below 1024px).
+                 It lists those same pages and nothing else. -->
+            <div class="relative lg:hidden">
+                <button id="hamburgerButton" type="button" aria-label="Open menu" aria-controls="menuItems" aria-expanded="false" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
 
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-teal-800 rounded-md shadow-lg py-1 z-20 hidden md:hidden" id="menuItems">
-                    <nav class="md:hidden">
-                        <ul class="flex flex-col text-base p-1">
-                            <li><a href="/pages/sgo_home.html" class="listButton block">SGO Home</a></li>
-                            <li><a href="/pages/sgo_donate.html" class="listButton block">Donate & Claim Credit</a></li>
-                            <li><a href="/pages/sgo_apply.html" class="listButton block">Apply for Tech</a></li>
-                            <li><a href="/pages/sgo_calculator.html" class="listButton block">Tax Estimator</a></li>
-                            <li><a href="/pages/homepage.html" class="listButton block">Teacher Wishlists</a></li>
-                            <hr class="my-1 border-teal-700">
-                        </ul>
-                    </nav>
+                <div class="menu-items absolute right-0 top-full mt-2 w-64 bg-teal-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
+                    <ul class="flex flex-col text-base p-1">
+                        <li><a href="/pages/sgo_home.html" class="listButton block">SGO Home</a></li>
+                        <li><a href="/pages/sgo_donate.html" class="listButton block">Donate &amp; Claim Credit</a></li>
+                        <li><a href="/pages/sgo_apply.html" class="listButton block">Apply for Tech</a></li>
+                        <li><a href="/pages/sgo_calculator.html" class="listButton block">Tax Estimator</a></li>
+                        <li><a href="/pages/homepage.html" class="listButton block">Teacher Wishlists</a></li>
+                    </ul>
                 </div>
             </div>
         </div>
@@ -55,7 +56,7 @@
     <main class="container mx-auto px-4 py-8">
 
         <!-- SGO HERO SECTION -->
-        <section class="relative bg-cover bg-center h-96 flex items-center justify-center text-white rounded-lg shadow-lg mb-8"
+        <section class="relative bg-cover bg-center min-h-[24rem] py-10 flex items-center justify-center text-white rounded-lg shadow-lg mb-8"
             style="background-image: url('/static/images/homepage/hero_border.jpg');">
             <div class="absolute inset-0 bg-black opacity-60 rounded-lg"></div> 
             <div class="relative z-10 text-center p-4 max-w-3xl">
@@ -89,7 +90,7 @@
                         </svg>
                     </div>
                     <p class="text-xs tracking-widest uppercase text-teal-300 mb-2">Approved SGO States</p>
-                    <div class="metrics-number text-3xl font-bold text-white"><span class="metrics-count" data-target="4">0</span></div>
+                    <div class="metrics-number text-3xl font-bold text-white"><span id="metricStates" class="metrics-count" data-target="0">0</span></div>
                     <div class="metrics-divider mx-auto my-3 w-12 h-0.5" style="background: #5DCAA5;"></div>
                     <p class="text-sm text-teal-200">Participating states with active SGO buckets</p>
                 </div>
@@ -166,9 +167,18 @@
         }
 
         function toggleMenu() {
-            var menuItems = document.getElementById('menuItems');
-            menuItems.classList.toggle('hidden');
+            const menuItems = document.getElementById('menuItems');
+            const isHidden = menuItems.classList.toggle('hidden');
+            document.getElementById('hamburgerButton').setAttribute('aria-expanded', String(!isHidden));
         }
+
+        // The hamburger is hidden at 1024px and wider (Tailwind "lg"), so close its menu if the window grows past that.
+        window.matchMedia('(min-width: 1024px)').addEventListener('change', function (e) {
+            if (e.matches) {
+                document.getElementById('menuItems').classList.add('hidden');
+                document.getElementById('hamburgerButton').setAttribute('aria-expanded', 'false');
+            }
+        });
 
         // Metrics counter animation matching your existing template
         function animateCount(el, target, duration, isDecimal) {
@@ -202,7 +212,19 @@
             if (metricsSection) observer.observe(metricsSection);
         }
 
-        window.onload = function() {
+        async function loadStateCount() {
+            try {
+                const res = await fetch('/api/sgo/get_approved_states/');
+                if (!res.ok) return;
+                const states = await res.json();
+                document.getElementById('metricStates').dataset.target = String(states.length);
+            } catch (error) {
+                console.error('Error loading SGO state count:', error);
+            }
+        }
+
+        window.onload = async function() {
+            await loadStateCount();
             initMetrics();
         };
     </script>

@@ -4,13 +4,13 @@ import logging
 import re
 import secrets
 import puremagic
-from fastapi import APIRouter, Depends, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import String, desc
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import select, cast, insert, update
 
-from app.config import MAX_FILE_SIZE
+from app.config import AFFILIATE_SUFFIX, MAX_FILE_SIZE
 from app.database import SessionLocal
 from app.dependencies import get_current_email, get_current_id, get_current_role, get_index_cookie
 from app.models import RegisteredUsers, TeacherList
@@ -29,7 +29,7 @@ async def create_teacher_profile(request: Request, name: str = Form(...), state:
             result = db.execute(query)
             create_count = result.scalar()
             if create_count == 0 or role == 'admin':
-                aa_link = wishlist + "&tag=h0mer00mher0-20" 
+                aa_link = wishlist + AFFILIATE_SUFFIX
                 email = get_current_email(request)
                 first_part_email = email.split('@')[0]
                 random_number = secrets.randbelow(9999)
@@ -58,8 +58,9 @@ async def create_teacher_profile(request: Request, name: str = Form(...), state:
                 return {"message": "Unable to create new profile. Profile already created."}
         else:
             return {"message": "No user logged in."}
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
+    except Exception:
+        db.rollback()
+        logger.exception("Internal Server Error in create_teacher_profile")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
@@ -91,8 +92,10 @@ async def get_random_teacher(request: Request):
             request.session["school"] = data["school"]
             request.session["teacher"] = data["name"]
         return data
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Internal Server Error in get_random_teacher")
         raise HTTPException(status_code=500, detail="Internal Server Error")
 
 ###api gets a teacher data from teacher_list table
@@ -132,8 +135,10 @@ async def get_teacher_info(request: Request):
             return data
         else:
             raise HTTPException(status_code=404, detail="Teacher not found")
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Internal Server Error in get_teacher_info")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
@@ -150,8 +155,11 @@ async def update_info(request: Request, aboutMe: str = Form(...), id: int = Depe
             return {"message": "Info updated."}
         else:
             raise HTTPException(status_code=403, detail="Permission denied.")
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
+    except HTTPException:
+        raise
+    except Exception:
+        db.rollback()
+        logger.exception("Internal Server Error in update_info")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
@@ -181,9 +189,11 @@ async def update_teacher_school(
             return JSONResponse(content={"message": "School information updated successfully."})
         else:
             raise HTTPException(status_code=403, detail="Permission denied. Not logged in.")
-    except Exception as e:
+    except HTTPException:
+        raise
+    except Exception:
         db.rollback()
-        logger.error(f"Internal Server Error: {str(e)}") 
+        logger.exception("Internal Server Error in update_teacher_school")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
@@ -200,9 +210,11 @@ async def update_teacher_name(request: Request, teacher: str = Form(...), id: in
             return {"message": "Name updated."}
         else:
             raise HTTPException(status_code=403, detail="Permission denied.")
-    except Exception as e:
+    except HTTPException:
+        raise
+    except Exception:
         db.rollback()
-        logger.error(f"Internal Server Error: {str(e)}") 
+        logger.exception("Internal Server Error in update_teacher_name")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
@@ -213,15 +225,18 @@ async def update_wishlist(request: Request, wishlist: str = Form(...), id: int =
     db = SessionLocal()
     try:
         if role:
-            aa_link = wishlist + "&tag=h0mer00mher0-20"
+            aa_link = wishlist + AFFILIATE_SUFFIX
             update_query = update(TeacherList).where(TeacherList.regUserID == id).values(wishlist_url=aa_link)
             db.execute(update_query)
             db.commit()
             return {"message": "Wishlist updated."}
         else:
             raise HTTPException(status_code=403, detail="Permission denied.")
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
+    except HTTPException:
+        raise
+    except Exception:
+        db.rollback()
+        logger.exception("Internal Server Error in update_wishlist")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
@@ -245,48 +260,50 @@ async def update_url_id(request: Request, url_id: str = Form(...), id: int = Dep
             raise HTTPException(status_code=403, detail="Permission denied.")
     except HTTPException as e:
         raise e
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
+    except Exception:
+        db.rollback()
+        logger.exception("Internal Server Error in update_url_id")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
 
 ###api used to update the logged in users teacher page image
 @router.post("/profile/update_teacher_image/")
-async def edit_teacher_image(request: Request, role: str = Depends(get_current_role), image: UploadFile = Form(...), id: int = Depends(get_current_id)):
+async def edit_teacher_image(request: Request, role: str = Depends(get_current_role), image: UploadFile = File(...), id: int = Depends(get_current_id)):
+    # Check who is calling before doing any work on the upload
+    if not role:
+        return {"message": "Permission denied."}
     db: Session = SessionLocal()
     try:
-        if image.size > MAX_FILE_SIZE:
+        # Read at most one byte over the limit; that is enough to know the file is too large
+        image_bytes = await image.read(MAX_FILE_SIZE + 1)
+        if len(image_bytes) > MAX_FILE_SIZE:
             raise HTTPException(status_code=400, detail="File size exceeds the allowed limit")
-        
-        # Read bytes once, then use for both magic check and DB storage
-        image_bytes = await image.read()
-        
+
         # Validate by actual file signature, not client-supplied content_type
         ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
-        
-        # puremagic equivalent to magic.from_buffer(..., mime=True)
-        results = puremagic.magic_buffer(image_bytes)
-        
-        # Grab the mime type from the first (best) match
-        detected_type = results[0].mime if results else None
+
+        # Best-match mime type from the file's own bytes. from_string() works in old and new puremagic releases
+        # (magic_buffer() was removed in puremagic 2.x); it raises a LookupError subclass if nothing matches.
+        try:
+            detected_type = puremagic.from_string(image_bytes, mime=True)
+        except LookupError:
+            detected_type = None
 
         if detected_type not in ALLOWED_MIME_TYPES:
             raise HTTPException(status_code=400, detail="Invalid file type. Only JPEG, PNG, GIF, and WebP are allowed.")
-        
-        if role:
-            update_query = update(TeacherList).values(image_data=image_bytes).where(
-                TeacherList.regUserID == id
-            )
-            db.execute(update_query)
-            db.commit()
-            return {"message": "Information updated."}
-        else:
-            return {"message": "Permission denied."}
+
+        update_query = update(TeacherList).values(image_data=image_bytes).where(
+            TeacherList.regUserID == id
+        )
+        db.execute(update_query)
+        db.commit()
+        return {"message": "Information updated."}
     except HTTPException as he:
         raise he
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
+    except Exception:
+        db.rollback()
+        logger.exception("Internal Server Error in edit_teacher_image")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
@@ -294,6 +311,9 @@ async def edit_teacher_image(request: Request, role: str = Depends(get_current_r
 ##api gets your page based on the id in reg_users and and regUserID in teacher_list
 @router.get("/profile/myinfo/")
 async def get_myinfo(request: Request, id: int = Depends(get_current_id)):
+    # A logged-out visitor has no id; without this check "regUserID IS NULL" could match an unclaimed listing.
+    if id is None:
+        return {"message": "Your account does not have a database listing"}
     db = SessionLocal()
     try:
         query = select(TeacherList).where(TeacherList.regUserID == id)
@@ -313,8 +333,8 @@ async def get_myinfo(request: Request, id: int = Depends(get_current_id)):
             return {"state": state, "county": county, "district": district, "school": school, "teacher": name}
         else:
             return {"message": "Your account does not have a database listing"}
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
+    except Exception:
+        logger.exception("Internal Server Error in get_myinfo")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
@@ -342,8 +362,10 @@ async def check_access_teacher(request: Request, id: int = Depends(get_current_i
             if teacher_data == id:
                 return {"status": "success", "message": "Access granted"}
         raise HTTPException(status_code=403, detail="No access")
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Internal Server Error in check_access_teacher")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
@@ -355,7 +377,7 @@ async def get_teacher_of_the_day(request: Request):
     try:
         query = (
             select(TeacherList)
-            .where(TeacherList.last_TOD.isnot(None))
+            .where(TeacherList.last_TOD.is_not(None))
             .order_by(desc(TeacherList.last_TOD))
             .limit(1)
         )
@@ -373,7 +395,9 @@ async def get_teacher_of_the_day(request: Request):
                 request.session['district'] = data.district
             if data.school:
                 request.session['school'] = data.school
-                request.session['teacher'] = data.name
+            # (This line used to sit inside the `if data.school:` block, so the name was skipped
+            #  whenever the school was empty and a stale name stayed in the session.)
+            request.session['teacher'] = data.name
             data_dict = {
                 "state": data.state,
                 "county": data.county,
@@ -388,8 +412,8 @@ async def get_teacher_of_the_day(request: Request):
             raise HTTPException(status_code=404, detail="Teacher of the Day not found")
     except HTTPException:
         raise
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}")
+    except Exception:
+        logger.exception("Internal Server Error in get_teacher_of_the_day")
         raise HTTPException(status_code=500, detail="Internal server error")
     finally:
         db.close()
@@ -417,13 +441,17 @@ async def get_teacher_url(request: Request):
             raise HTTPException(status_code=404, detail="No matching teacher found")
         url = "www.HelpTeachers.net/teacher/" + token[0]
         return {"url": url}  # Return as JSON
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Internal Server Error in get_teacher_url")
         raise HTTPException(status_code=500, detail="Internal Server Error")
+    finally:
+        db.close()
 
 ##this api gets the token, gets the data, sets the data, then redirects
 @router.get("/teacher/{url_id}")
-async def get_teacher_info(url_id: str, request: Request):
+async def teacher_page_redirect(url_id: str, request: Request):
     db = SessionLocal()
     try:
         query = select(TeacherList).where(cast(TeacherList.url_id, String) == url_id)
@@ -438,5 +466,8 @@ async def get_teacher_info(url_id: str, request: Request):
         request.session['teacher'] = teacher_info[0].name
 
         return RedirectResponse(url="/pages/teacher.html")
-    except Exception as e:
+    except Exception:
+        logger.exception("Error loading teacher page for url_id %s", url_id)
         return RedirectResponse(url="/pages/404.html")
+    finally:
+        db.close()

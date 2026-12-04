@@ -1,4 +1,4 @@
-"""Admin SGO routes: bucket balances, the application queue, approvals, fulfillment, and proof download.
+"""Admin SGO routes: bucket balances, state management, the application queue, approvals, fulfillment, and proof download.
 
 Every route in this file requires an admin session (enforced on the server, not just on the page).
 """
@@ -10,16 +10,11 @@ from pydantic import BaseModel
 from sqlalchemy import func, select, update
 
 from app.database import SessionLocal
-from app.dependencies import get_current_id, get_current_role
+from app.dependencies import get_current_id, require_admin
 from app.services import sgo as rules
 from app.sgo_models import SgoApplication, SgoDocument, SgoFulfillment, SgoState
 
 logger = logging.getLogger(__name__)
-
-
-def require_admin(role=Depends(get_current_role)):
-    if role != "admin":
-        raise HTTPException(status_code=403, detail="Admin access required")
 
 
 router = APIRouter(dependencies=[Depends(require_admin)])
@@ -33,8 +28,101 @@ class FulfillmentRequest(BaseModel):
     hardware_cost: float
 
 
+class StateCreateRequest(BaseModel):
+    code: str
+    name: str
+    is_active: bool = True
+
+
+class StateStatusRequest(BaseModel):
+    is_active: bool
+
+
 def _money(value):
     return None if value is None else float(value)
+
+
+@router.get("/api/sgo/admin/states/")
+def list_all_states():
+    """All configured SGO states (active and inactive) for the admin state-management page."""
+    db = SessionLocal()
+    try:
+        states = db.execute(select(SgoState).order_by(SgoState.name)).scalars().all()
+        return [
+            {
+                "code": s.code,
+                "name": s.name,
+                "is_active": bool(s.is_active),
+                "total_raised": float(s.total_raised or 0),
+                "total_spent": float(s.total_spent or 0),
+            }
+            for s in states
+        ]
+    finally:
+        db.close()
+
+
+@router.post("/api/sgo/admin/states/")
+def create_sgo_state(body: StateCreateRequest):
+    """Add a newly approved SGO state to sgo_states."""
+    code = body.code.strip().upper()
+    name = " ".join(body.name.strip().split())
+    if len(code) != 2 or not code.isalpha():
+        raise HTTPException(status_code=400, detail="State code must be a 2-letter abbreviation.")
+    if not name:
+        raise HTTPException(status_code=400, detail="State name is required.")
+
+    db = SessionLocal()
+    try:
+        existing = db.execute(select(SgoState.code).where(SgoState.code == code)).first()
+        if existing:
+            raise HTTPException(status_code=400, detail=f"{name} ({code}) is already in sgo_states.")
+
+        new_state = SgoState(
+            code=code,
+            name=name,
+            is_active=bool(body.is_active),
+            total_raised=Decimal("0.00"),
+            total_spent=Decimal("0.00"),
+        )
+        db.add(new_state)
+        db.commit()
+        return {"message": f"{name} ({code}) added to SGO states."}
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as e:
+        db.rollback()
+        logger.error(f"SGO create state error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Internal Server Error")
+    finally:
+        db.close()
+
+
+@router.patch("/api/sgo/admin/states/{state_code}/status/")
+def update_state_status(state_code: str, body: StateStatusRequest):
+    """Toggle whether a state bucket is active for public applications and donations."""
+    code = state_code.strip().upper()
+    db = SessionLocal()
+    try:
+        result = db.execute(
+            update(SgoState)
+            .where(SgoState.code == code)
+            .values(is_active=bool(body.is_active))
+        )
+        if result.rowcount == 0:
+            db.rollback()
+            raise HTTPException(status_code=404, detail="State not found.")
+        db.commit()
+        return {"message": f"{code} status updated.", "is_active": bool(body.is_active)}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        logger.error(f"SGO state status update error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Internal Server Error")
+    finally:
+        db.close()
 
 
 @router.get("/api/sgo/admin/buckets/")
@@ -122,6 +210,33 @@ def approve_application(application_id: int, admin_id=Depends(get_current_id)):
         db.close()
 
 
+@router.post("/api/sgo/admin/applications/{application_id}/reject/")
+def reject_application(application_id: int):
+    db = SessionLocal()
+    try:
+        result = db.execute(
+            update(SgoApplication)
+            .where((SgoApplication.id == application_id) & (SgoApplication.status == rules.STATUS_PENDING))
+            .values(status=rules.STATUS_REJECTED)
+        )
+        if result.rowcount == 0:
+            db.rollback()
+            exists = db.execute(select(SgoApplication.id).where(SgoApplication.id == application_id)).first()
+            if not exists:
+                raise HTTPException(status_code=404, detail="Application not found.")
+            raise HTTPException(status_code=409, detail="Only pending applications can be rejected.")
+        db.commit()
+        return {"message": "Application rejected."}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        logger.error(f"SGO reject error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Internal Server Error")
+    finally:
+        db.close()
+
+
 @router.post("/api/sgo/admin/applications/{application_id}/fulfill/")
 def fulfill_application(application_id: int, body: FulfillmentRequest, admin_id=Depends(get_current_id)):
     # NOTE: every failure here is 400/409 (never 404/403) because the admin page parses the JSON "detail".
@@ -203,4 +318,4 @@ def get_application_document(application_id: int):
             },
         )
     finally:
-        db.close()
+        db.close()

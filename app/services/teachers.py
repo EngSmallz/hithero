@@ -1,10 +1,15 @@
 """Teacher selection logic: random teacher and Teacher of the Day."""
 import datetime
-from sqlalchemy import func
+import logging
+from sqlalchemy import func, or_
+from sqlalchemy.orm import defer
 from sqlalchemy.sql import select
 
 from app.database import SessionLocal
 from app.models import TeacherList
+from app.utils import utcnow
+
+logger = logging.getLogger(__name__)
 
 # Function to fetch a random teacher from the database
 def fetch_random_teacher():
@@ -15,28 +20,27 @@ def fetch_random_teacher():
         query = select(TeacherList).order_by(func.newid()).limit(1)
         random_teacher_record = db.execute(query).scalar_one_or_none()
         return random_teacher_record
-    except Exception as e:
-        print(f"Error fetching random teacher: {e}")
+    except Exception:
+        logger.exception("Error fetching random teacher")
         return None
     finally:
         db.close()
 
 def fetch_teacher_for_tod():
     """
-    Picks the next Teacher of the Day.
+    Picks the next Teacher of the Day: a random teacher who has never been featured, or who wasn't
+    featured in the last 90 days. The database does the filtering in one query (the old version looped
+    forever once every teacher had been featured recently). If *everyone* was featured in the last
+    90 days, the least recently featured teacher is chosen instead.
 
-    Repeatedly calls fetch_random_teacher() and checks the returned
-    teacher's last_TOD against a 90-day cutoff, until it finds someone
-    who either has never been featured (last_TOD is NULL) or wasn't
-    featured in the last 90 days. Does not mutate any data - the caller
-    is responsible for stamping last_TOD once the pick is finalized.
+    Does not mutate any data - the caller is responsible for stamping last_TOD once the pick is final.
+    The image column is not loaded; the caller doesn't need it.
     """
-    cutoff = datetime.datetime.utcnow() - datetime.timedelta(days=90)
-    while True:
-        candidate = fetch_random_teacher()
-        if candidate is None:
-            # No teachers at all in teacher_list.
-            return None
-        if candidate.last_TOD is None or candidate.last_TOD < cutoff:
-            return candidate
-        # Otherwise loop and try again - candidate was featured too recently.
+    cutoff = utcnow() - datetime.timedelta(days=90)
+    with SessionLocal() as db:
+        base = select(TeacherList).options(defer(TeacherList.image_data))
+        eligible = base.where(or_(TeacherList.last_TOD.is_(None), TeacherList.last_TOD < cutoff))
+        pick = db.execute(eligible.order_by(func.newid()).limit(1)).scalar_one_or_none()
+        if pick is None:
+            pick = db.execute(base.order_by(TeacherList.last_TOD).limit(1)).scalar_one_or_none()
+        return pick

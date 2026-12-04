@@ -4,10 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Homeroom Heroes - Contact Us</title>
+    <meta name="description" content="Contact Homeroom Heroes with questions or feedback, or find us on social media.">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fraunces:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
     <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <link rel="stylesheet" href="/static/style.css">
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17482080573"></script>
@@ -36,9 +38,9 @@
             </div>
 
             <div class="relative">
-                <button id="hamburgerButton" class="text-white text-3xl focus:outline-none **md:hidden**" onclick="toggleMenu()">☰</button>
+                <button id="hamburgerButton" type="button" aria-label="Open menu" aria-controls="menuItems" aria-expanded="false" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
 
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden **md:hidden**" id="menuItems">
+                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
                     
                     <nav class="md:hidden">
                         <ul class="flex flex-col text-base p-1">
@@ -48,7 +50,7 @@
                             <li><a href="/pages/about.html" class="listButton block">About</a></li>
                             <li><a href="/pages/contact.html" class="listButton block">Contact</a></li>
                             <li><a href="/pages/partners.html" class="listButton block">Partners</a></li>
-                            <hr class="my-1 border-green-700"> </ul>
+                            <li aria-hidden="true"><hr class="my-1 border-green-700"></li> </ul>
                     </nav>
                     
                     <button id="loginButton" class="listButton hidden" onclick="redirectTo('/pages/login.html')">Login</button>
@@ -63,25 +65,24 @@
 
     <main class="container mx-auto px-4 py-8">
         <section class="bg-white p-8 rounded-lg shadow-md text-gray-800 mb-8">
-            <h2 class="text-3xl font-bold text-green-800 mb-6 text-center">Contact Information</h2>
+            <h1 class="text-3xl font-bold text-green-800 mb-6 text-center">Contact Information</h1>
             <p class="mb-4 text-center">If you have any questions, feedback, or need assistance, please feel free to reach out to us:</p>
             
-            <ul class="space-y-3 max-w-lg mx-auto text-lg">
-                <div class="max-w-xs mx-auto space-y-3">
+            <ul class="space-y-3 max-w-xs mx-auto text-lg">
                     <li class="flex items-center">
                         <div class="flex items-center w-36"> 
                             <i class="fab fa-instagram text-green-600 w-8"></i> 
                             <span class="ml-2">Instagram:</span>
                         </div>
-                        <a href="https://www.instagram.com/homeroom_heroes/" target="_blank" class="text-green-600 hover:underline flex-grow">@Homeroom_Heroes</a>
+                        <a href="https://www.instagram.com/homeroom_heroes/" target="_blank" rel="noopener noreferrer" class="text-green-600 hover:underline flex-grow">@Homeroom_Heroes</a>
                     </li>
                     
                     <li class="flex items-center">
                         <div class="flex items-center w-36"> 
-                            <i class="fab fa-twitter text-green-600 w-8"></i> 
-                            <span class="ml-2">Twitter:</span>
+                            <i class="fab fa-x-twitter text-green-600 w-8"></i> 
+                            <span class="ml-2">X:</span>
                         </div>
-                        <a href="https://www.x.com/Homeroom_Heroes" target="_blank" class="text-green-600 hover:underline flex-grow">@Homeroom_Heroes</a>
+                        <a href="https://www.x.com/Homeroom_Heroes" target="_blank" rel="noopener noreferrer" class="text-green-600 hover:underline flex-grow">@Homeroom_Heroes</a>
                     </li>
                     
                     <li class="flex items-center">
@@ -89,7 +90,7 @@
                             <i class="fab fa-linkedin text-green-600 w-8"></i> 
                             <span class="ml-2">LinkedIn:</span>
                         </div>
-                        <a href="https://www.linkedin.com/company/homeroom-heroes/" target="_blank" class="text-green-600 hover:underline flex-grow">Homeroom Heroes</a>
+                        <a href="https://www.linkedin.com/company/homeroom-heroes/" target="_blank" rel="noopener noreferrer" class="text-green-600 hover:underline flex-grow">Homeroom Heroes</a>
                     </li>
                     
                     <li class="flex items-center">
@@ -97,7 +98,7 @@
                             <i class="fab fa-facebook text-green-600 w-8"></i> 
                             <span class="ml-2">Facebook:</span>
                         </div>
-                        <a href="https://www.facebook.com/profile.php?id=61557539257533" target="_blank" class="text-green-600 hover:underline flex-grow">Homeroom Heroes</a>
+                        <a href="https://www.facebook.com/profile.php?id=61557539257533" target="_blank" rel="noopener noreferrer" class="text-green-600 hover:underline flex-grow">Homeroom Heroes</a>
                     </li>
                     
                     <li class="flex items-center">
@@ -105,10 +106,9 @@
                             <i class="fab fa-threads text-green-600 w-8"></i> 
                             <span class="ml-2">Threads:</span>
                         </div>
-                        <a href="https://www.threads.com/@homeroom_heroes" target="_blank" class="text-green-600 hover:underline flex-grow">@Homeroom_Heroes</a>
+                        <a href="https://www.threads.com/@homeroom_heroes" target="_blank" rel="noopener noreferrer" class="text-green-600 hover:underline flex-grow">@Homeroom_Heroes</a>
                     </li>
-                </div>
-            </ul>
+                </ul>
         </section>
 
         <section class="bg-white p-8 rounded-lg shadow-md text-gray-800">
@@ -118,12 +118,12 @@
             <form id="contact-form" method="post" enctype="multipart/form-data" class="space-y-6 max-w-lg mx-auto">
                 <div>
                     <label for="name" class="block text-lg font-medium text-gray-700 mb-2">Name:</label>
-                    <input type="text" id="name" name="name"
+                    <input type="text" id="name" name="name" autocomplete="name" required
                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
                 </div>
                 <div>
                     <label for="email" class="block text-lg font-medium text-gray-700 mb-2">Email:</label>
-                    <input type="email" id="email" name="email"
+                    <input type="email" id="email" name="email" autocomplete="email" required
                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
                 </div>
                 <div>
@@ -146,56 +146,109 @@
                     Submit
                 </button>
             </form>
-            <div id="contact-message" class="mt-4 text-center text-green-700 font-semibold"></div>
+            <div id="contact-message" role="status" aria-live="polite" class="mt-4 text-center text-green-700 font-semibold"></div>
         </section>
     </main>
 
     <footer class="bg-gray-800 text-white py-6 mt-8 rounded-t-lg shadow-inner text-center">
         <div class="container mx-auto px-4 text-sm">
-            <p>&copy; 2024 Homeroom Heroes. All rights reserved.</p>
+            <p>&copy; <span class="js-year">2024</span> Homeroom Heroes. All rights reserved.</p>
         </div>
     </footer>
 
     <script>
-        function redirectTo(url) {
+function redirectTo(url) {
             window.location.href = url;
         }
 
         function toggleMenu() {
             const menuItems = document.getElementById('menuItems');
-            menuItems?.classList.toggle('hidden');
-        }
-
-        async function checkAuthentication() {
-            const buttons = [
-                'loginButton', 'logoutButton', 'mypageButton',
-                'validationButton',
-                'forumButton'
-            ];
-            buttons.forEach(id => document.getElementById(id)?.classList.add('hidden'));
-
-            try {
-                const response = await fetch('/api/profile/');
-                const data = await response.json();
-                if (response.ok && data?.user_role) {
-                    if (data.user_role === 'teacher') {
-                        document.getElementById('logoutButton')?.classList.remove('hidden');
-                        document.getElementById('mypageButton')?.classList.remove('hidden');
-                        document.getElementById('validationButton')?.classList.remove('hidden');
-                        document.getElementById('forumButton')?.classList.remove('hidden');
-                    } else if (data.user_role === 'admin') {
-                        document.getElementById('logoutButton')?.classList.remove('hidden');
-                        document.getElementById('validationButton')?.classList.remove('hidden');
-                        document.getElementById('forumButton')?.classList.remove('hidden');
-                    }
-                } else {
-                    document.getElementById('loginButton')?.classList.remove('hidden');
-                }
-            } catch (error) {
-                console.error('Auth check error:', error);
-                document.getElementById('loginButton')?.classList.remove('hidden');
+            const isHidden = menuItems.classList.toggle('hidden');
+            document.getElementById('hamburgerButton').setAttribute('aria-expanded', String(!isHidden));
+            // Refresh the account buttons whenever the menu is opened
+            if (!isHidden) {
+                checkAuthentication();
             }
         }
+
+        // Show the right account buttons in the hamburger menu for the logged-in role
+        async function checkAuthentication() {
+            const buttons = ['loginButton', 'logoutButton', 'mypageButton', 'validationButton', 'forumButton'];
+            buttons.forEach(id => {
+                const button = document.getElementById(id);
+                if (button) {
+                    button.classList.add('hidden');
+                    button.classList.remove('block');
+                }
+            });
+            const show = id => {
+                const button = document.getElementById(id);
+                if (button) {
+                    button.classList.remove('hidden');
+                    button.classList.add('block');
+                }
+            };
+
+            let userRole = null;
+            try {
+                const response = await fetch('/api/profile/');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && data.user_role) {
+                        userRole = data.user_role;
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching user profile:', error);
+            }
+
+            if (userRole === 'teacher') {
+                ['mypageButton', 'forumButton', 'validationButton', 'logoutButton'].forEach(show);
+            } else if (userRole === 'admin') {
+                ['forumButton', 'validationButton', 'logoutButton'].forEach(show);
+            } else {
+                show('loginButton');
+            }
+        }
+
+        async function logout() {
+            try {
+                const response = await fetch('/profile/logout/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                });
+                if (response.ok) {
+                    window.location.href = '/';
+                } else {
+                    console.error('Logout failed:', response.status);
+                    alert('Logout failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error during logout:', error);
+                alert('An error occurred during logout. Please try again.');
+            }
+        }
+
+        async function mypage() {
+            try {
+                const response = await fetch('/profile/myinfo/', {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' },
+                });
+                if (response.ok) {
+                    window.location.href = '/pages/teacher.html';
+                } else {
+                    console.error('Error fetching my page info:', response.status);
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                console.error('Error fetching my page info:', error);
+                window.location.href = '/';
+            }
+        }
+
+        // Keep the footer copyright year current
+        document.querySelectorAll('.js-year').forEach(el => { el.textContent = new Date().getFullYear(); });
 
         function updateCharacterCount() {
             const messageElement = document.getElementById("message");
@@ -214,89 +267,64 @@
             const submitButton = document.getElementById("submitButton");
             const contactMessageDiv = document.getElementById("contact-message");
 
-            // Debugging checks (useful to keep temporarily)
-            if (!contactForm) {
-                console.error("DEBUG: 'contact-form' ID not found in HTML!");
-            }
-            if (!submitButton) {
-                console.error("DEBUG: 'submitButton' ID not found in HTML!");
+            function resetCaptcha() {
+                if (typeof grecaptcha !== 'undefined' && grecaptcha.reset) grecaptcha.reset();
             }
 
-            if (contactForm && submitButton) {
-                submitButton.addEventListener("click", async function (event) {
-                    event.preventDefault();
+            contactForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
 
-                    contactMessageDiv.textContent = "Sending your message...";
-                    contactMessageDiv.style.color = '#10B981'; // Green
-                    submitButton.disabled = true;
+                if (!contactForm.checkValidity()) {
+                    contactForm.reportValidity();
+                    return;
+                }
 
-                    const formData = new FormData(contactForm);
-                    let recaptchaResponse = '';
+                const recaptchaResponse = (typeof grecaptcha !== 'undefined' && grecaptcha.getResponse)
+                    ? grecaptcha.getResponse() : '';
+                if (!recaptchaResponse) {
+                    contactMessageDiv.textContent = "Please complete the reCAPTCHA to send your message.";
+                    contactMessageDiv.style.color = 'orange';
+                    return;
+                }
 
-                    // Get reCAPTCHA response
-                    if (typeof grecaptcha !== 'undefined' && grecaptcha.getResponse) {
-                        recaptchaResponse = grecaptcha.getResponse();
-                    }
+                contactMessageDiv.textContent = "Sending your message...";
+                contactMessageDiv.style.color = '#10B981';
+                submitButton.disabled = true;
 
-                    if (!recaptchaResponse) {
-                        contactMessageDiv.textContent = "Please complete the reCAPTCHA to send your message.";
-                        contactMessageDiv.style.color = 'orange';
-                        submitButton.disabled = false;
-                        grecaptcha.reset();
-                        return;
-                    }
+                const formData = new FormData(contactForm);
+                // Backend expects the field name 'recaptcha_response'
+                formData.append('recaptcha_response', recaptchaResponse);
 
-                    // --- THIS IS THE KEY CHANGE FOR THE 422 ERROR ---
-                    // Changed 'g-recaptcha-response' to 'recaptcha_response' to match backend parameter name
-                    formData.append('recaptcha_response', recaptchaResponse); 
+                try {
+                    const response = await fetch("/api/contact_us/", {
+                        method: "POST",
+                        body: formData,
+                    });
+                    let responseData = {};
+                    try { responseData = await response.json(); } catch (_) {}
 
-                    try {
-                        const response = await fetch("/api/contact_us/", {
-                            method: "POST",
-                            body: formData,
-                        });
-                        const responseData = await response.json();
-
-                        if (response.ok) {
-                            contactMessageDiv.textContent = responseData.message || "Message sent successfully!";
-                            contactMessageDiv.style.color = '#10B981';
-                            contactForm.reset();
-                            updateCharacterCount();
-                            grecaptcha.reset();
-                        } else {
-                            // Backend might send 'detail' instead of 'message' for errors
-                            const errorMessage = responseData.message || responseData.detail || "Message submission failed. Please try again.";
-                            contactMessageDiv.textContent = errorMessage;
-                            contactMessageDiv.style.color = 'red';
-                            grecaptcha.reset();
-                        }
-                    } catch (error) {
-                        console.error("Error submitting form:", error);
-                        contactMessageDiv.textContent = "An error occurred. Please try again.";
+                    if (response.ok) {
+                        contactMessageDiv.textContent = responseData.message || "Message sent successfully!";
+                        contactMessageDiv.style.color = '#10B981';
+                        contactForm.reset();
+                        updateCharacterCount();
+                    } else {
+                        // Backend might send 'detail' instead of 'message' for errors
+                        contactMessageDiv.textContent = responseData.message || responseData.detail || "Message submission failed. Please try again.";
                         contactMessageDiv.style.color = 'red';
-                        grecaptcha.reset();
-                    } finally {
-                        submitButton.disabled = false;
                     }
-                });
-            }
+                } catch (error) {
+                    console.error("Error submitting form:", error);
+                    contactMessageDiv.textContent = "An error occurred. Please try again.";
+                    contactMessageDiv.style.color = 'red';
+                } finally {
+                    resetCaptcha();
+                    submitButton.disabled = false;
+                }
+            });
         });
 
-        async function logout() {
-            try {
-                const response = await fetch(`/profile/logout/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }});
-                if (response.ok) { window.location.href = '/'; }
-                else { console.error('Logout failed:', response.status); alert('Logout failed.'); }
-            } catch (error) { console.error('Error during logout:', error); alert('An error occurred during logout.'); }
-        }
 
-        async function mypage() {
-            try {
-                const response = await fetch('/profile/myinfo/', { method: 'GET', headers: { 'Content-Type': 'application/json' }});
-                if (response.ok) { window.location.href = '/pages/teacher.html'; }
-                else { console.error('Error fetching my page info:', response.status); window.location.href = '/'; }
-            } catch (error) { console.error('Error fetching my page info:', error); window.location.href = '/'; }
-        }
     </script>
 </body>
 </html>

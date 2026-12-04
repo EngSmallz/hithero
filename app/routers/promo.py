@@ -13,30 +13,18 @@ async def get_promotional_page_with_hero(request: Request, token: str):
     """
     Sets a session variable with the promo token and redirects to the homepage.
     The homepage's JavaScript will then pick up this token and display the promo hero.
+    Any token that is not in PROMO_IMAGE_MAPPING (or whose image file is missing) is a 404.
     """
-    lookup_token = token.lower()
-    relative_image_path = PROMO_IMAGE_MAPPING.get(lookup_token)
-
+    relative_image_path = PROMO_IMAGE_MAPPING.get(token.lower())
     if not relative_image_path:
-        relative_image_path = PROMO_IMAGE_MAPPING.get("default")
-        if not relative_image_path:
-            raise HTTPException(status_code=404, detail="Promotional image not found and no default image available in mapping.")
+        raise HTTPException(status_code=404, detail="Promotional image not found.")
 
-    full_filesystem_path = os.path.join(BASE_STATIC_DIR, relative_image_path)
-    if not os.path.exists(full_filesystem_path):
-        if token != "default":
-            default_relative_path = PROMO_IMAGE_MAPPING.get("default")
-            if default_relative_path and os.path.exists(os.path.join(BASE_STATIC_DIR, default_relative_path)):
-                relative_image_path = default_relative_path
-            else:
-                raise HTTPException(status_code=404, detail=f"Image for token '{token}' not found and default image file is also missing.")
-        else:
-            raise HTTPException(status_code=404, detail="Default promotional image file not found.")
+    if not os.path.exists(os.path.join(BASE_STATIC_DIR, relative_image_path)):
+        raise HTTPException(status_code=404, detail=f"Image for token '{token}' not found.")
 
     # Store the actual static URL of the image in the session
-    promo_image_url = f"/static/{relative_image_path}"
-    request.session["promo_image_url"] = promo_image_url
-    request.session["promo_title"] = f"Working together to serve our communities!" # Example title
+    request.session["promo_image_url"] = f"/static/{relative_image_path}"
+    request.session["promo_title"] = "Working together to serve our communities!" # Example title
 
     # Redirect to the homepage
     return RedirectResponse(url="/pages/homepage.html")

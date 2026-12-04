@@ -1,7 +1,6 @@
 """Admin routes: teacher PDF report, deleting any user account, and creating admin accounts."""
 import io
 import logging
-import os
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from passlib.hash import sha256_crypt
@@ -13,13 +12,21 @@ from sqlalchemy import String
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import select, cast, delete
 
+from app.config import ADMIN_SECRET
 from app.database import SessionLocal
 from app.dependencies import get_current_role
 from app.limiter import limiter
 from app.models import NewUsers, RegisteredUsers, TeacherList
+from app.security import secrets_equal
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+
+def _admin_secret_ok(supplied: str) -> bool:
+    """Constant-time check of the admin secret the caller typed in."""
+    return bool(ADMIN_SECRET) and secrets_equal(supplied, ADMIN_SECRET)
+
 
 @router.post("/admin/generate_teacher_report/")
 async def generate_teacher_report(state: str = Form(...), county: str = Form(None), district: str = Form(None), school: str = Form(None), role: str = Depends(get_current_role)):
@@ -27,10 +34,14 @@ async def generate_teacher_report(state: str = Form(...), county: str = Form(Non
         raise HTTPException(status_code=403, detail="Access denied: Only administrators can generate reports.")
     db: Session = SessionLocal()
     try:
-        # Step 1: Dynamically filter TeacherList based on provided fields (excluding regUserID)
-        query = select(
-            TeacherList.name, TeacherList.school, TeacherList.regUserID
-        ).where(cast(TeacherList.state, String) == state)
+        # Steps 1-3: one query joins each teacher to their account's email and phone
+        # (the old version passed every id to an IN (...) list, which SQL Server rejects past ~2,100 values).
+        query = (
+            select(TeacherList.name, TeacherList.school, RegisteredUsers.email, RegisteredUsers.phone_number)
+            .select_from(TeacherList)
+            .outerjoin(RegisteredUsers, RegisteredUsers.id == TeacherList.regUserID)
+            .where(cast(TeacherList.state, String) == state)
+        )
 
         if county:
             query = query.where(cast(TeacherList.county, String) == county)
@@ -44,24 +55,13 @@ async def generate_teacher_report(state: str = Form(...), county: str = Form(Non
         if not teachers:
             raise HTTPException(status_code=404, detail="No teachers found with the specified criteria.")
 
-        # Step 2: Fetch email and phone from RegisteredUsers using regUserID
-        reg_user_ids = [teacher.regUserID for teacher in teachers]
-        user_query = select(
-            RegisteredUsers.id,
-            RegisteredUsers.email,
-            RegisteredUsers.phone_number).where(RegisteredUsers.id.in_(reg_user_ids))
-        users = db.execute(user_query).fetchall()
-
-        # Step 3: Map teachers to their corresponding user data (email and phone)
-        user_dict = {user.id: {"email": user.email, "phone": user.phone_number} for user in users}
-
         table_data = [["Name", "School", "Email", "Phone"]]
         for teacher in teachers:
             table_data.append([
                 teacher.name or "",
                 teacher.school or "",
-                user_dict.get(teacher.regUserID, {}).get('email', 'N/A'),
-                user_dict.get(teacher.regUserID, {}).get('phone', 'N/A'),
+                teacher.email or 'N/A',
+                teacher.phone_number or 'N/A',
             ])
 
         # Step 4: Build the PDF in memory
@@ -95,8 +95,8 @@ async def generate_teacher_report(state: str = Form(...), county: str = Form(Non
 
     except HTTPException:
         raise
-    except Exception as e:
-        logger.error(f"Report generation error: {str(e)}")
+    except Exception:
+        logger.exception("Report generation error")
         raise HTTPException(status_code=500, detail="Internal Server Error")
 
     finally:
@@ -109,19 +109,16 @@ async def admin_delete_user_account(target_email: str = Form(...), admin_secret_
     by providing the target user's email and a secret key via form submission.
     Deletes the associated teacher entry and the registered user account.
     """
-    db: Session = SessionLocal()
-    
     # 1. ROLE CHECK: Ensure the current user is an admin
     if not current_role or current_role != 'admin':
         raise HTTPException(status_code=403, detail="Forbidden. Only administrators can delete user accounts.")
 
     # 2. SECRET CHECK: Ensure the provided secret matches the server configuration
-    # The user-provided prompt suggests checking os.getenv("DATABASE_SERVER")
-    ADMIN_SECRET = os.getenv("admin_secret")
-    
-    if not ADMIN_SECRET or admin_secret_input != ADMIN_SECRET:
+    if not _admin_secret_ok(admin_secret_input):
         raise HTTPException(status_code=403, detail="Invalid administrator secret provided.")
 
+    # The session is opened only after both checks pass (a rejected request no longer leaves one open)
+    db: Session = SessionLocal()
     try:
         # 3. FIND THE TARGET USER ID
         # Select the ID of the user to be deleted based on the target email.
@@ -140,23 +137,22 @@ async def admin_delete_user_account(target_email: str = Form(...), admin_secret_
         delete_teacher_query = delete(TeacherList).where(
             TeacherList.regUserID == target_user_id
         )
-        teacher_result = db.execute(delete_teacher_query)
+        db.execute(delete_teacher_query)
 
         # 5. DELETE FROM registered_users
         # Delete the user account itself using the email.
         delete_user_query = delete(RegisteredUsers).where(
             cast(RegisteredUsers.email, String) == cast(target_email, String)
         )
-        user_result = db.execute(delete_user_query)
+        db.execute(delete_user_query)
         db.commit()
         return {"message": f"Successfully deleted account and associated data for target user: {target_email}."}
 
     except HTTPException as h:
         raise h
-    except Exception as e:
+    except Exception:
         db.rollback()
-        print(f"Error during administrative account deletion for {target_email}: {str(e)}")
-        logger.error(f"Internal Server Error: {str(e)}") 
+        logger.exception("Error during administrative account deletion for %s", target_email)
         raise HTTPException(status_code=500, detail=f"Internal Server Error")
     finally:
         db.close()
@@ -181,8 +177,7 @@ async def create_admin_account(
         raise HTTPException(status_code=403, detail="Forbidden. Only administrators can create admin accounts.")
 
     # 2. SECRET CHECK: Same server secret used for other sensitive admin actions
-    ADMIN_SECRET = os.getenv("admin_secret")
-    if not ADMIN_SECRET or admin_secret_input != ADMIN_SECRET:
+    if not _admin_secret_ok(admin_secret_input):
         raise HTTPException(status_code=403, detail="Invalid administrator secret provided.")
 
     # 3. BASIC VALIDATION
@@ -217,9 +212,9 @@ async def create_admin_account(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         db.rollback()
-        logger.error(f"Error creating admin account: {str(e)}")
+        logger.exception("Error creating admin account")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()

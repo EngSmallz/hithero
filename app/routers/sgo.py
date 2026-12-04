@@ -40,8 +40,6 @@ def apply_for_tech(
     student_name: str = Form(...),
     student_grade: str = Form(...),
     state: str = Form(...),
-    county: str = Form(...),
-    district: str = Form(...),
     school: str = Form(...),
     shipping_street: str = Form(...),
     shipping_city: str = Form(...),
@@ -77,7 +75,9 @@ def apply_for_tech(
         raise HTTPException(status_code=400, detail="Please choose a valid household size.")
 
     state_code = state.strip().upper()
-    county, district, school = county.strip(), district.strip(), school.strip()
+    school_clean = " ".join(school.strip().split())
+    if not school_clean:
+        raise HTTPException(status_code=400, detail="Please enter a school name.")
 
     # ---- the proof-of-income file ----
     data = verification_doc.file.read(rules.MAX_PROOF_BYTES + 1)
@@ -98,14 +98,15 @@ def apply_for_tech(
         if not active_state:
             raise HTTPException(status_code=400, detail="That state is not currently participating in the SGO program.")
 
-        school_exists = db.execute(
-            select(School.id).where(
-                (School.state == state_code) & (School.county == county)
-                & (School.district == district) & (School.school_name == school)
+        school_match = db.execute(
+            select(School.school_name).where(
+                (School.state == state_code)
+                & (func.lower(School.school_name) == school_clean.lower())
             ).limit(1)
         ).first()
-        if not school_exists:
-            raise HTTPException(status_code=400, detail="Please choose your school from the list.")
+        if not school_match:
+            raise HTTPException(status_code=400, detail="Please enter a valid school name in the selected state.")
+        school_clean = school_match[0]  # canonical spelling from the School table
 
         duplicate = db.execute(
             select(SgoApplication.id).where(
@@ -121,7 +122,7 @@ def apply_for_tech(
             status=rules.STATUS_PENDING,
             parent_name=parent, email=email_clean, phone_number=phone,
             student_name=student, student_grade=student_grade,
-            state_code=state_code, county=county, district=district, school_name=school,
+            state_code=state_code, school_name=school_clean,
             shipping_street=street, shipping_city=city, shipping_zip=zip_code,
             household_size=household_size, annual_income=income, hardware_type=hardware_type,
         )
@@ -138,6 +139,6 @@ def apply_for_tech(
     except Exception as e:
         db.rollback()
         logger.error(f"SGO application error: {str(e)}")
-        raise HTTPException(status_code=500, detail="Internal Server Error")
+        raise HTTPException(status_code=400, detail="Unable to process application. Please try again.")
     finally:
-        db.close()
+        db.close()

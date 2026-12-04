@@ -1,7 +1,7 @@
 """SQLAlchemy table definitions."""
 from sqlalchemy import Column, Integer, String, LargeBinary, DateTime, ForeignKey, UniqueConstraint, func
 
-from app.database import Base, engine
+from app.database import Base
 
 # Define SQLAlchemy models
 class School(Base):
@@ -37,7 +37,7 @@ class RegisteredUsers(Base):
     phone_number = Column(String)
     password = Column(String)
     role = Column(String)
-    createCount = Column(Integer)
+    createCount = Column(Integer, default=0, nullable=False)
 
 class TeacherList(Base):
     __tablename__ = "teacher_list"
@@ -111,5 +111,4 @@ class PasswordResetToken(Base):
     expires_at = Column(DateTime, nullable=False)
     used = Column(Integer, default=0)
 
-# Create database tables
-Base.metadata.create_all(bind=engine)
+# Tables are created at startup by the lifespan handler in main.py

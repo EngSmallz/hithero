@@ -1,6 +1,9 @@
 """Application entry point: creates the app, adds middleware, mounts static files,
 registers the error pages, and plugs in every router."""
 import os
+from contextlib import asynccontextmanager
+from functools import lru_cache
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,46 +12,73 @@ from starlette.middleware.sessions import SessionMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-# config must be imported first: it runs load_dotenv() before SECRET_KEY is read below
+# config must be imported first: it runs load_dotenv() and checks the required settings
 from app import config
+from app.database import Base, engine
 from app.limiter import limiter
-from app import models  # makes sure every table is defined (and created) at startup
+from app import models      # makes sure every core table is defined at startup
+from app import sgo_models  # makes sure every SGO table is defined at startup
 from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, sgo, sgo_admin, promo
 
-app = FastAPI()
-app.add_middleware(SessionMiddleware, secret_key=os.getenv("SECRET_KEY"), https_only=True)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Creates any missing tables at startup (this used to run at import time inside models.py / sgo_models.py)
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+# The documentation routes are registered inside the constructor, so they must be switched off here.
+app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None, lifespan=lifespan)
+app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, https_only=True)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://www.helpteachers.net", "https://helpteachers.net"],
+    allow_origins=[
+        "https://www.helpteachers.net",
+        "https://helpteachers.net",
+        "https://www.helpstudents.net",
+        "https://helpstudents.net",
+    ],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    """Basic hardening headers on every response (a route that sets its own value wins)."""
+    response = await call_next(request)
+    response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    return response
+
+
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
-
-# Disable documentation routes
-app.openapi_url = None
-app.redoc_url = None
 
 # Determine the path to the directory
 app.mount("/pages", StaticFiles(directory="pages"), name="pages")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
+
+@lru_cache(maxsize=None)
+def _error_page(code: int) -> str:
+    """Reads an error page from disk the first time it is needed, then keeps it in memory."""
+    with open(os.path.join("pages/", f"{code}.html"), "r", encoding="utf-8") as file:
+        return file.read()
+
+
 # Custom 404 error handler
 @app.exception_handler(404)
 async def not_found(request: Request, exc: HTTPException):
-    with open(os.path.join("pages/", "404.html"), "r", encoding="utf-8") as file:
-        content = file.read()
-    return HTMLResponse(content=content, status_code=404)
+    return HTMLResponse(content=_error_page(404), status_code=404)
 
 # Custom 403 error handler
 @app.exception_handler(403)
 async def forbidden(request: Request, exc: HTTPException):
-    with open(os.path.join("pages/", "403.html"), "r", encoding="utf-8") as file:
-        content = file.read()
-    return HTMLResponse(content=content, status_code=403)
+    return HTMLResponse(content=_error_page(403), status_code=403)
 
 # Router order matters: promo holds the catch-all /{token} route, so it MUST stay last.
 # (site holds /ads.txt and /sitemap.xml, which the catch-all would otherwise swallow.)

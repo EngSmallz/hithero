@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Homeroom Heroes - Forum Discussions</title>
+    <meta name="description" content="The Teachers' Lounge: a discussion forum where Homeroom Heroes teachers share ideas and support each other.">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fraunces:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
     <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
     <link rel="stylesheet" href="/static/style.css"> 
     <!-- Google tag (gtag.js) -->
@@ -34,9 +35,9 @@
             </div>
 
             <div class="relative">
-                <button id="hamburgerButton" class="text-white text-3xl focus:outline-none **md:hidden**" onclick="toggleMenu()">☰</button>
+                <button id="hamburgerButton" type="button" aria-label="Open menu" aria-controls="menuItems" aria-expanded="false" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
 
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden **md:hidden**" id="menuItems">
+                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
                     
                     <nav class="md:hidden">
                         <ul class="flex flex-col text-base p-1">
@@ -46,7 +47,7 @@
                             <li><a href="/pages/about.html" class="listButton block">About</a></li>
                             <li><a href="/pages/contact.html" class="listButton block">Contact</a></li>
                             <li><a href="/pages/partners.html" class="listButton block">Partners</a></li>
-                            <hr class="my-1 border-green-700"> </ul>
+                            <li aria-hidden="true"><hr class="my-1 border-green-700"></li> </ul>
                     </nav>
                     
                     <button id="loginButton" class="listButton hidden" onclick="redirectTo('/pages/login.html')">Login</button>
@@ -61,13 +62,13 @@
 
     <main class="container mx-auto px-4 py-8">
         <section class="max-w-4xl mx-auto">
-            <h2 class="text-4xl font-extrabold text-white mb-8 border-b border-green-700 pb-4">The Teachers' Lounge</h2>
+            <h1 class="text-4xl font-extrabold text-white mb-8 border-b border-green-700 pb-4">The Teachers' Lounge</h1>
             
             <div class="mb-6 flex items-center space-x-4">
                 <input type="text" id="post-search-input" 
                     placeholder="Search posts by keyword..."
                     class="flex-grow p-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-green-500 focus:border-green-500"
-                    onkeyup="handleSearchFilter(event)">
+                    oninput="handleSearchFilter()">
                 
                 <button onclick="clearSearchFilter()" 
                         class="p-3 bg-gray-600 text-white rounded-lg hover:bg-gray-500 transition duration-200">
@@ -120,25 +121,113 @@
 
     <footer class="bg-gray-800 text-white py-6 mt-8 rounded-t-lg shadow-inner text-center">
         <div class="container mx-auto px-4 text-sm">
-            <p>&copy; 2024 Homeroom Heroes. All rights reserved.</p>
+            <p>&copy; <span class="js-year">2024</span> Homeroom Heroes. All rights reserved.</p>
         </div>
     </footer>
 
     <script>
+function redirectTo(url) {
+            window.location.href = url;
+        }
+
+        function toggleMenu() {
+            const menuItems = document.getElementById('menuItems');
+            const isHidden = menuItems.classList.toggle('hidden');
+            document.getElementById('hamburgerButton').setAttribute('aria-expanded', String(!isHidden));
+            // Refresh the account buttons whenever the menu is opened
+            if (!isHidden) {
+                checkAuthentication();
+            }
+        }
+
+        // Show the right account buttons in the hamburger menu for the logged-in role
+        async function checkAuthentication() {
+            const buttons = ['loginButton', 'logoutButton', 'mypageButton', 'validationButton', 'forumButton'];
+            buttons.forEach(id => {
+                const button = document.getElementById(id);
+                if (button) {
+                    button.classList.add('hidden');
+                    button.classList.remove('block');
+                }
+            });
+            const show = id => {
+                const button = document.getElementById(id);
+                if (button) {
+                    button.classList.remove('hidden');
+                    button.classList.add('block');
+                }
+            };
+
+            let userRole = null;
+            try {
+                const response = await fetch('/api/profile/');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && data.user_role) {
+                        userRole = data.user_role;
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching user profile:', error);
+            }
+
+            if (userRole === 'teacher') {
+                ['mypageButton', 'forumButton', 'validationButton', 'logoutButton'].forEach(show);
+            } else if (userRole === 'admin') {
+                ['forumButton', 'validationButton', 'logoutButton'].forEach(show);
+            } else {
+                show('loginButton');
+            }
+        }
+
+        async function logout() {
+            try {
+                const response = await fetch('/profile/logout/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                });
+                if (response.ok) {
+                    window.location.href = '/';
+                } else {
+                    console.error('Logout failed:', response.status);
+                    alert('Logout failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error during logout:', error);
+                alert('An error occurred during logout. Please try again.');
+            }
+        }
+
+        async function mypage() {
+            try {
+                const response = await fetch('/profile/myinfo/', {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' },
+                });
+                if (response.ok) {
+                    window.location.href = '/pages/teacher.html';
+                } else {
+                    console.error('Error fetching my page info:', response.status);
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                console.error('Error fetching my page info:', error);
+                window.location.href = '/';
+            }
+        }
+
+        // Keep the footer copyright year current
+        document.querySelectorAll('.js-year').forEach(el => { el.textContent = new Date().getFullYear(); });
+
         // Store fetched posts globally for client-side sorting and filtering
         let allPosts = [];
         let currentSort = 'date-newest';
         let currentPostDisplayCount = 10;
 
-        // Helper function for redirection
-        function redirectTo(url) {
-            window.location.href = url;
-        }
-
-        // Function to toggle the mobile menu visibility
-        function toggleMenu() {
-            var menuItems = document.getElementById('menuItems');
-            menuItems.classList.toggle('hidden');
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
         }
 
         // Utility function to format dates
@@ -151,7 +240,7 @@
          * Renders the list of posts into the DOM, limited by currentPostDisplayCount.
          * @param {Array<Object>} posts - The list of post objects to render.
          */
-        function renderPosts(posts) {
+        function renderPosts(posts, isFullList) {
             const container = document.getElementById('posts-container');
             const loadMoreBtn = document.getElementById('load-more-btn');
             container.innerHTML = ''; // Clear existing posts
@@ -174,7 +263,7 @@
 
                 // 1. Create the anchor element
                 const postLink = document.createElement('a');
-                postLink.href = `/pages/post.html?id=${post.id}`; 
+                postLink.href = `/pages/post.html?id=${encodeURIComponent(post.id)}`; 
                 postLink.className = 'block cursor-pointer'; 
 
                 // 2. Create the article element for styling (including critical search classes)
@@ -182,29 +271,28 @@
                 postElement.className = 'forum-post-card bg-white p-6 rounded-xl shadow-xl hover:shadow-2xl transition duration-300 text-gray-800'; 
                 
                 const formattedDate = formatDate(post.created_at);
-                const displayContent = post.content.length > 200 
-                    ? post.content.substring(0, 200) + '...' 
-                    : post.content;
+                const fullContent = post.content || '';
+                const displayContent = fullContent.length > 200 ? fullContent.substring(0, 200) + '...' : fullContent;
 
                 postElement.innerHTML = `
                     <div class="flex justify-between items-start mb-2">
-                        <h3 class="post-title text-2xl font-extrabold text-green-800">${post.title}</h3>
+                        <h3 class="post-title text-2xl font-extrabold text-green-800">${escapeHtml(post.title)}</h3>
                         
                         <div class="flex items-center space-x-3">
                             <div class="flex items-center text-gray-900 bg-gray-100 px-2 py-0.5 rounded-full shadow-inner">
                                 <span class="text-base mr-1">👍</span>
-                                <span class="text-xs font-semibold">${post.upvote_count || 0}</span>
+                                <span class="text-xs font-semibold">${Number(post.upvote_count) || 0}</span>
                             </div>
                             <div class="flex items-center text-gray-900 bg-gray-100 px-2 py-0.5 rounded-full shadow-inner">
                                 <span class="text-base mr-1">💬</span>
-                                <span class="text-xs font-semibold">${post.comment_count || 0}</span>
+                                <span class="text-xs font-semibold">${Number(post.comment_count) || 0}</span>
                             </div>
                         </div>
                     </div>
                     <div class="text-sm text-gray-500 mb-4 border-b pb-2">
-                        Posted by User: <span class="font-medium text-gray-700">${post.user_id}</span> on ${formattedDate}
+                        Posted by User: <span class="font-medium text-gray-700">${escapeHtml(post.user_id)}</span> on ${formattedDate}
                     </div>
-                    <div class="text-gray-700 post-content text-ellipsis overflow-hidden line-clamp-2">${displayContent}</div>
+                    <div class="text-gray-700 post-content text-ellipsis overflow-hidden line-clamp-2">${escapeHtml(displayContent)}</div>
                 `;
                 
                 postLink.appendChild(postElement);
@@ -212,7 +300,7 @@
             }
             
             // Check if there are more posts to load (only relevant when not actively searching)
-            if (posts === allPosts && posts.length > currentPostDisplayCount) {
+            if (isFullList && posts.length > currentPostDisplayCount) {
                 loadMoreBtn.classList.remove('hidden');
             } else {
                 loadMoreBtn.classList.add('hidden');
@@ -227,6 +315,63 @@
             currentPostDisplayCount += 10;
             
             // Sort and render the posts again, which will now use the new, higher limit
+            sortAndRender(currentSort);
+        }
+
+        function updateSortButtons(sortBy) {
+            document.querySelectorAll('.sort-btn').forEach(btn => {
+                if (btn.id === 'create-post-btn') return;
+                btn.classList.remove('active-sort', 'bg-green-600', 'hover:bg-green-500');
+                btn.classList.add('bg-gray-600', 'hover:bg-gray-500');
+            });
+            const activeBtn = document.querySelector(`[data-sort="${sortBy}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active-sort', 'bg-green-600', 'hover:bg-green-500');
+                activeBtn.classList.remove('bg-gray-600', 'hover:bg-gray-500');
+            }
+        }
+
+        /**
+         * Sorts (and, if the search box has text, filters) the posts, then renders them.
+         * @param {string} sortBy - 'date-newest', 'date-oldest', or 'upvotes'.
+         */
+        function sortAndRender(sortBy) {
+            currentSort = sortBy;
+            updateSortButtons(sortBy);
+
+            const searchTerm = document.getElementById('post-search-input').value.trim();
+            const source = searchTerm ? filterPostsBySearchTerm(searchTerm) : allPosts;
+            const sortedPosts = [...source];
+
+            if (sortBy === 'upvotes') {
+                sortedPosts.sort((a, b) => {
+                    const diff = (b.upvote_count || 0) - (a.upvote_count || 0);
+                    return diff !== 0 ? diff : new Date(b.created_at) - new Date(a.created_at);
+                });
+            } else if (sortBy === 'date-oldest') {
+                sortedPosts.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+            } else {
+                sortedPosts.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            }
+
+            // "Load more" only applies to the full list; a search shows every match
+            renderPosts(sortedPosts, !searchTerm);
+        }
+
+        /** Filters posts as the user types. */
+        function handleSearchFilter() {
+            const searchTerm = document.getElementById('post-search-input').value.trim();
+            currentPostDisplayCount = searchTerm ? Infinity : 10;
+            sortAndRender(currentSort);
+            const noMatches = searchTerm.length > 0 && filterPostsBySearchTerm(searchTerm).length === 0;
+            document.getElementById('no-search-results').classList.toggle('hidden', !noMatches);
+        }
+
+        /** Clears the search box and returns to the paginated list. */
+        function clearSearchFilter() {
+            document.getElementById('post-search-input').value = '';
+            currentPostDisplayCount = 10;
+            document.getElementById('no-search-results').classList.add('hidden');
             sortAndRender(currentSort);
         }
 
@@ -255,107 +400,7 @@
         }
 
 
-        /**
-         * Filters the displayed posts based on the text input value across ALL posts.
-         * This is triggered on key up.
-         */
-        function handleSearchFilter(event) {
-            const input = document.getElementById('post-search-input');
-            const searchTerm = input.value.trim();
-            const noResultsMessage = document.getElementById('no-search-results');
-            
-            // 1. Get the filtered array from ALL posts
-            const filteredPosts = filterPostsBySearchTerm(searchTerm);
-            
-            // 2. Temporarily set the display count to show ALL search results
-            // Note: We use the length of the filtered list, but cap it at a max number 
-            // for search if you want to prevent rendering thousands of posts at once.
-            // For now, let's just show all matches.
-            currentPostDisplayCount = filteredPosts.length || 1; 
-
-            // 3. Render the filtered results
-            // We use the same sorting mechanism to maintain consistency in display order
-            sortAndRender(currentSort, filteredPosts); 
-
-            // 4. Update the visibility of the "No Results Found" message
-            if (filteredPosts.length === 0 && searchTerm.length > 0) {
-                noResultsMessage.classList.remove('hidden');
-            } else {
-                noResultsMessage.classList.add('hidden');
-            }
-        }
-
-        /**
-         * Clears the search input and resets all post visibility and message states.
-         */
-        function clearSearchFilter() {
-            const input = document.getElementById('post-search-input');
-            input.value = ''; // Clear the input field
-
-            // Reset the default display limit to the initial pagination amount
-            currentPostDisplayCount = 10;
-            
-            // Hide the "No Results" message
-            document.getElementById('no-search-results').classList.add('hidden');
-
-            // Re-render the full, sorted list to show the initial 10 posts and Load More button
-            sortAndRender(currentSort); 
-        }
         
-        /**
-         * Applies client-side sorting to the post array and re-renders.
-         * @param {string} sortBy - 'date-newest', 'date-oldest', or 'upvotes'.
-         * @param {Array<Object>} [postsArray=allPosts] - The array to sort and render. Defaults to global allPosts.
-         */
-        function sortAndRender(sortBy, postsArray = allPosts) {
-            // Update the global state only if we are sorting the main array
-            if (postsArray === allPosts) {
-                currentSort = sortBy;
-            }
-            
-            // 1. Reset active class on buttons (only if we're sorting the main array, not a filtered one)
-            if (postsArray === allPosts) {
-                document.querySelectorAll('.sort-btn').forEach(btn => {
-                    btn.classList.remove('active-sort');
-                    btn.classList.remove('bg-green-600', 'hover:bg-green-500');
-                    
-                    if (btn.id !== 'create-post-btn') {
-                        btn.classList.add('bg-gray-600', 'hover:bg-gray-500');
-                    }
-                });
-                
-                // 2. Set active class on the correct button
-                const activeBtn = document.querySelector(`[data-sort="${sortBy}"]`);
-                if (activeBtn) {
-                    activeBtn.classList.add('active-sort');
-                    activeBtn.classList.remove('bg-gray-600', 'hover:bg-gray-500');
-                    activeBtn.classList.add('bg-green-600', 'hover:bg-green-500');
-                }
-            }
-
-            // 3. Perform sorting
-            const sortedPosts = [...postsArray]; // Clone the provided array
-
-            if (sortBy === 'upvotes') {
-                // Sort by upvotes (descending)
-                sortedPosts.sort((a, b) => {
-                    if (b.upvote_count !== a.upvote_count) { 
-                        return (b.upvote_count || 0) - (a.upvote_count || 0);
-                    }
-                    return new Date(b.created_at) - new Date(a.created_at); // Secondary: newest first
-                });
-            } else if (sortBy === 'date-oldest') { 
-                // Sort by date (oldest first / ascending)
-                sortedPosts.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-            } else { // Default to 'date-newest'
-                // Sort by date (newest first / descending)
-                sortedPosts.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-            }
-
-            // 4. Render the sorted list (which respects the currentPostDisplayCount limit)
-            renderPosts(sortedPosts);
-        }
-
         /**
          * Fetches posts from the API and initializes the display.
          */
@@ -397,77 +442,6 @@
         }
         
         // --- Authentication/Navigation Functions (Unchanged) ---
-
-        async function checkAuthentication() {
-            // First, hide ALL dynamic buttons
-            const buttons = ['loginButton', 'logoutButton', 'mypageButton', 'validationButton', 'forumButton'];
-            buttons.forEach(id => {
-                const button = document.getElementById(id);
-                if (button) {
-                    button.classList.add('hidden');
-                    button.classList.remove('block');
-                }
-            });
-
-            let userRole = null; 
-
-            try {
-                const response = await fetch('/api/profile/');
-                if (response.ok) {
-                    const data = await response.json();
-                    userRole = data?.user_role;
-                }
-            } catch (error) {
-                console.error('Network or parsing error fetching user profile:', error);
-            }
-
-            // Based on the determined role, show specific buttons by removing 'hidden' and adding 'block'
-            if (userRole === 'teacher') {
-                document.getElementById('mypageButton').classList.remove('hidden');
-                document.getElementById('mypageButton').classList.add('block'); // Make it display as a block
-                document.getElementById('forumButton').classList.remove('hidden');
-                document.getElementById('forumButton').classList.add('block'); // Make it display as a block
-                document.getElementById('validationButton').classList.remove('hidden');
-                document.getElementById('validationButton').classList.add('block'); // Make it display as a block
-                document.getElementById('logoutButton').classList.remove('hidden');
-                document.getElementById('logoutButton').classList.add('block'); // Make it display as a block
-            } else if (userRole === 'admin') {
-                document.getElementById('forumButton').classList.remove('hidden');
-                document.getElementById('forumButton').classList.add('block'); // Make it display as a block
-                document.getElementById('validationButton').classList.remove('hidden');
-                document.getElementById('validationButton').classList.add('block'); // Make it display as a block
-                document.getElementById('logoutButton').classList.remove('hidden');
-                document.getElementById('logoutButton').classList.add('block'); // Make it display as a block
-            } else {
-                // Default: show login if no specific role or an error occurred (unauthenticated)
-                document.getElementById('loginButton').classList.remove('hidden');
-                document.getElementById('loginButton').classList.add('block'); // Make it display as a block
-            }
-        }
-
-        async function logout() {
-            try {
-                await fetch(`/profile/logout/`, { method: 'POST' });
-                window.location.href = '/'; 
-            } catch (error) {
-                console.error('Error during logout:', error);
-            }
-        }
-
-        async function mypage() {
-            try {
-                const response = await fetch('/profile/myinfo/', { method: 'GET' });
-                if (response.ok) {
-                    window.location.href = '/pages/teacher.html';
-                } else {
-                    console.error('Error:', response.status);
-                    window.location.href = '/'; 
-                }
-            } catch (error) {
-                console.error('Error fetching my page info:', error);
-                window.location.href = '/'; 
-            }
-        }
 
         // --- Initialization ---
         document.addEventListener('DOMContentLoaded', () => {

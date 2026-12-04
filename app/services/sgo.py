@@ -7,7 +7,8 @@ from decimal import Decimal, ROUND_HALF_UP
 STATUS_PENDING = "pending"
 STATUS_APPROVED = "approved"
 STATUS_FULFILLED = "fulfilled"
-STATUSES = (STATUS_PENDING, STATUS_APPROVED, STATUS_FULFILLED)
+STATUS_REJECTED = "rejected"
+STATUSES = (STATUS_PENDING, STATUS_APPROVED, STATUS_FULFILLED, STATUS_REJECTED)
 
 GRADES = ("Kindergarten",) + tuple(str(n) for n in range(1, 13))
 HARDWARE_TYPES = ("Chromebook", "Windows Laptop", "Internet Hotspot")
@@ -37,7 +38,7 @@ def clean_name(value, label):
     value = _squash(value)
     if not 2 <= len(value) <= 100:
         raise ValueError(f"{label} must be between 2 and 100 characters.")
-    if not _NAME_CHARS.match(value) or not any(c.isalpha() for c in value):
+    if not _NAME_CHARS.fullmatch(value) or not any(c.isalpha() for c in value):
         raise ValueError(f"{label} may only contain letters, spaces, hyphens, apostrophes, periods, and commas.")
     # A typographic apostrophe displays the same but can't break the admin page's buttons.
     return value.replace("'", "\u2019")
@@ -47,7 +48,7 @@ def clean_address(value, label, max_len):
     value = _squash(value)
     if not 1 <= len(value) <= max_len:
         raise ValueError(f"{label} must be between 1 and {max_len} characters.")
-    if not _ADDRESS_CHARS.match(value):
+    if not _ADDRESS_CHARS.fullmatch(value):
         raise ValueError(f"{label} contains characters that are not allowed.")
     return value
 
@@ -57,28 +58,29 @@ def clean_reference(value, label, max_len=100):
     value = _squash(value)
     if not 1 <= len(value) <= max_len:
         raise ValueError(f"{label} must be between 1 and {max_len} characters.")
-    if not _REFERENCE_CHARS.match(value):
+    if not _REFERENCE_CHARS.fullmatch(value):
         raise ValueError(f"{label} contains characters that are not allowed.")
     return value
 
 
 def clean_email(value):
     value = _squash(value).lower()
-    if len(value) > 254 or not _EMAIL.match(value):
+    if len(value) > 254 or not _EMAIL.fullmatch(value):
         raise ValueError("Please enter a valid email address.")
     return value
 
 
 def clean_phone(value):
     value = _squash(value)
-    if not _PHONE.match(value):
+    # a real phone number has at least 10 digits (the pattern alone also accepted things like "()()()()")
+    if not _PHONE.fullmatch(value) or sum(c.isdigit() for c in value) < 10:
         raise ValueError("Please enter a valid phone number.")
     return value
 
 
 def clean_zip(value):
     value = _squash(value)
-    if not _ZIP.match(value):
+    if not _ZIP.fullmatch(value):
         raise ValueError("Please enter a valid 5-digit ZIP code.")
     return value
 
@@ -111,4 +113,4 @@ def safe_filename(original, content_type):
     """A harmless filename: cleaned stem plus an extension chosen from the detected type."""
     base = os.path.basename((original or "").replace("\\", "/"))
     stem = re.sub(r"[^A-Za-z0-9._ -]", "", os.path.splitext(base)[0]).strip(" .")[:80]
-    return (stem or "proof-of-income") + _EXTENSIONS[content_type]
+    return (stem or "proof-of-income") + _EXTENSIONS[content_type]

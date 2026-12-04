@@ -1,23 +1,28 @@
-main.py            app, middleware, mounts, error handlers, router registration
-config.py          .env loading and constants
+main.py            app, middleware, security headers, mounts, error handlers, router registration, table creation at startup
+config.py          .env loading (required settings are checked at startup) and constants
 database.py        engine, SessionLocal, Base
 limiter.py         the shared rate limiter
-models.py          8 tables + create_all
+models.py          8 tables
+sgo_models.py      SGO tables (sgo_states, sgo_applications, sgo_application_documents, sgo_fulfillments)
 schemas.py         4 Pydantic models
-dependencies.py    session getters, cron-secret check
-utils.py           verify_recaptcha, model_to_dict
+dependencies.py    get_db, session getters, require_login / require_admin, cron-secret check
+utils.py           verify_recaptcha, model_to_dict, utcnow
+security.py        reset-token hashing, constant-time secret compare (password hashing stays in auth.py / admin.py)
 __init__.py        ...it inits...what did you expect
 services/
-  emailer.py       template renderer + all email senders
+  emailer.py       template renderer (escapes values) + all email senders
   teachers.py      random / teacher-of-the-day picking
   jobs.py          the 4 scheduled jobs and their helpers
+  sgo.py           SGO validation rules, input cleaners, status constants, proof file checks
 routers/
-  site.py          ads.txt, sitemap, "/", contact_us          
-  internal.py      cron endpoints                             
-  auth.py          register, login, logout, passwords, /api/profile  
-  validation.py    validate, list, delete, report, emailed    
-  teachers.py      profile edits, image, TOD, teacher pages   
-  locations.py     state/county/district/school lookups       
-  forum.py         posts, comments, votes                     
-  admin.py         report PDF, delete user, create admin      
-  promo.py         /{token} and promo info, registered last   
+  site.py          ads.txt, sitemap, "/", contact_us
+  internal.py      cron endpoints
+  auth.py          register, login, logout, passwords, /api/profile
+  validation.py    validate, list, delete, report, emailed
+  teachers.py      profile edits, image, TOD, teacher pages
+  locations.py     state/county/district/school lookups
+  forum.py         posts, comments, votes
+  admin.py         report PDF, delete user, create admin
+  sgo.py           public SGO approved-state list & student tech application
+  sgo_admin.py     admin SGO state management, bucket balances, application queue, approvals, fulfillment, proof docs
+  promo.py         /{token} and promo info, registered last

@@ -1,10 +1,9 @@
 """Site-level routes: ads.txt, sitemap.xml, the homepage redirect, and the contact form."""
 import logging
-import bleach
 from fastapi import APIRouter, Form, HTTPException
 from fastapi.responses import FileResponse, RedirectResponse
 
-from app.config import ADS_TXT_PATH, SITEMAP_XML_PATH
+from app.config import ADS_TXT_PATH, CONTACT_EMAIL, SITEMAP_XML_PATH
 from app.services.emailer import render_email_template, send_email
 from app.utils import verify_recaptcha
 
@@ -32,11 +31,13 @@ async def contact_us(name: str = Form(...), email: str = Form(...), subject: str
     if not is_valid:
         raise HTTPException(status_code=400, detail="Invalid reCAPTCHA")
 
-    #clean and Define the data to populate the template
-    clean_name = bleach.clean(name, tags=[], attributes={}, strip=True)
-    clean_email = bleach.clean(email, tags=[], attributes={}, strip=True)
-    clean_message = bleach.clean(message, tags=[], attributes={}, strip=True)
-    clean_subject = bleach.clean(subject, tags=[], attributes={}, strip=True)
+    # The HTML version is escaped by render_email_template, and the plain-text version needs no escaping.
+    # (bleach is no longer used here: it turned "&" into "&amp;" in the plain-text email, and the renderer
+    #  would then have escaped it a second time.) The subject is collapsed to one line.
+    clean_name = name.strip()
+    clean_email = email.strip()
+    clean_message = message.strip()
+    clean_subject = " ".join(subject.split())
 
     template_data = {
         'recipient_name': 'Homeroom Heroes Team',
@@ -54,7 +55,7 @@ async def contact_us(name: str = Form(...), email: str = Form(...), subject: str
         f"{clean_message}"
     )
 
-    recipient_email = 'Homeroom.heroes.contact@gmail.com'
+    recipient_email = CONTACT_EMAIL
     try:
         send_email(recipient_email, clean_subject, html_message, plain_message)
         return {"message": "Email sent successfully!"}
@@ -65,4 +66,4 @@ async def contact_us(name: str = Form(...), email: str = Form(...), subject: str
 #homepage get
 @router.get("/")
 def read_root():
-    return RedirectResponse("/pages/homepage.html")
+    return RedirectResponse("/pages/homepage.html")

@@ -1,6 +1,6 @@
 """Pydantic models for request and response data."""
 import datetime
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 class CreatePostRequest(BaseModel):
     """Defines the expected input structure for creating a new forum post."""
@@ -17,8 +17,7 @@ class PostDisplay(BaseModel):
     upvote_count: int
     comment_count: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class VoteInput(BaseModel):
     """Defines the expected input structure for posting a vote."""
@@ -27,4 +26,4 @@ class VoteInput(BaseModel):
 class PostUpdate(BaseModel):
     """Schema for the data received when updating a post."""
     title: str
-    content: str
+    content: str

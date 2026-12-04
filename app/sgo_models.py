@@ -2,7 +2,7 @@
 the uploaded proof of income, and the fulfillment ledger."""
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, LargeBinary, Numeric, String, func
 
-from app.database import Base, engine
+from app.database import Base
 
 
 class SgoState(Base):
@@ -22,7 +22,7 @@ class SgoApplication(Base):
 
     id = Column(Integer, primary_key=True)
     created_at = Column(DateTime, nullable=False, server_default=func.now())
-    status = Column(String(20), nullable=False, default="pending")  # pending -> approved -> fulfilled
+    status = Column(String(20), nullable=False, default="pending")  # pending -> approved -> fulfilled; a pending application can also go pending -> rejected
 
     parent_name = Column(String(100), nullable=False)
     email = Column(String(254), nullable=False)
@@ -31,8 +31,6 @@ class SgoApplication(Base):
     student_name = Column(String(100), nullable=False)
     student_grade = Column(String(20), nullable=False)
     state_code = Column(String(2), ForeignKey("sgo_states.code"), nullable=False)
-    county = Column(String(100), nullable=False)
-    district = Column(String(150), nullable=False)
     school_name = Column(String(200), nullable=False)
 
     shipping_street = Column(String(150), nullable=False)
@@ -75,5 +73,4 @@ class SgoFulfillment(Base):
     created_by = Column(Integer, nullable=True)        # registered_users.id of the admin
 
 
-# Creates any missing SGO tables (the same way models.py does for the existing tables)
-Base.metadata.create_all(bind=engine)
+# Tables are created at startup by the lifespan handler in main.py

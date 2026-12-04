@@ -3,88 +3,89 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Homeroom Heroes SGO - Admin State Buckets & Fulfillment</title>
+    <title>Homeroom Heroes SGO - Manage Participating States</title>
+    <meta name="robots" content="noindex, nofollow">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fraunces:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
     <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
     <link rel="stylesheet" href="/static/style.css"> 
 </head>
 <body class="bg-gray-900 text-gray-100">
-    <header class="bg-gradient-to-r from-emerald-800 to-teal-950 text-white shadow-lg py-4 md:py-6 relative">
+    <header class="bg-gradient-to-r from-emerald-700 to-teal-900 text-white shadow-lg py-4 md:py-6 relative">
         <div class="container mx-auto px-4 flex justify-between items-center">
             <div class="flex items-center">
                 <a href="/pages/sgo_home.html" class="flex items-center">
-                    <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3">
+                    <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3 flex-shrink-0">
                 </a>
-                <nav class="hidden md:flex ml-4">
-                    <ul class="flex space-x-4 md:space-x-8 text-lg">
-                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">SGO Home</a></li>
-                        <li><a href="/pages/sgo_donate.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">Donate & Claim Credit</a></li>
-                        <li><a href="/pages/sgo_apply.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">Apply for Tech</a></li>
-                        <li><a href="/pages/sgo_calculator.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">Tax Estimator</a></li>
-                        <li><a href="/pages/homepage.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">Teacher Wishlists</a></li>
+                <!-- Header links: shown from 1024px up (compact 1024-1279px, full size from 1280px) -->
+                <nav class="hidden lg:flex ml-4">
+                    <ul class="flex space-x-1 xl:space-x-8 text-[15px] xl:text-lg">
+                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">SGO Home</a></li>
+                        <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Donate &amp; Claim Credit</a></li>
+                        <li><a href="/pages/sgo_apply.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Apply for Tech</a></li>
+                        <li><a href="/pages/sgo_calculator.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Tax Estimator</a></li>
+                        <li><a href="/pages/homepage.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Teacher Wishlists</a></li>
                     </ul>
                 </nav>
             </div>
 
-            <!-- Hamburger Menu Always Viewable -->
-            <div class="relative">
-                <button id="hamburgerButton" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
+            <!-- Hamburger: appears only when the header links above are hidden (below 1024px).
+                 It lists those same pages and nothing else. -->
+            <div class="relative lg:hidden">
+                <button id="hamburgerButton" type="button" aria-label="Open menu" aria-controls="menuItems" aria-expanded="false" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
 
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-teal-900 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
-                    <nav class="md:hidden">
-                        <ul class="flex flex-col text-base p-1">
-                            <li><a href="/pages/sgo_home.html" class="listButton block p-2">SGO Home</a></li>
-                            <li><a href="/pages/sgo_donate.html" class="listButton block p-2">Donate & Claim Credit</a></li>
-                            <li><a href="/pages/sgo_apply.html" class="listButton block p-2">Apply for Tech</a></li>
-                            <li><a href="/pages/sgo_calculator.html" class="listButton block p-2">Tax Estimator</a></li>
-                            <li><a href="/pages/homepage.html" class="listButton block p-2">Teacher Wishlists</a></li>
-                            <hr class="my-1 border-teal-700">
-                        </ul>
-                    </nav>
-                    
-                    <button id="loginButton" class="listButton hidden w-full text-left px-4 py-2 hover:bg-teal-800" onclick="redirectTo('/pages/login.html')">Login</button>
-                    <button id="logoutButton" class="listButton hidden w-full text-left px-4 py-2 hover:bg-teal-800" onclick="logout()">Logout</button>
-                    <button id="mypageButton" class="listButton hidden w-full text-left px-4 py-2 hover:bg-teal-800" onclick="mypage()">My Page</button>
-                    <button id="forumButton" class="listButton hidden w-full text-left px-4 py-2 hover:bg-teal-800" onclick="redirectTo('/pages/forum.html')">Forum</button>
-                    <button id="validationButton" class="listButton hidden w-full text-left px-4 py-2 hover:bg-teal-800" onclick="redirectTo('/pages/validation.html')">Validation</button>
+                <div class="menu-items absolute right-0 top-full mt-2 w-64 bg-teal-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
+                    <ul class="flex flex-col text-base p-1">
+                        <li><a href="/pages/sgo_home.html" class="listButton block">SGO Home</a></li>
+                        <li><a href="/pages/sgo_donate.html" class="listButton block">Donate &amp; Claim Credit</a></li>
+                        <li><a href="/pages/sgo_apply.html" class="listButton block">Apply for Tech</a></li>
+                        <li><a href="/pages/sgo_calculator.html" class="listButton block">Tax Estimator</a></li>
+                        <li><a href="/pages/homepage.html" class="listButton block">Teacher Wishlists</a></li>
+                    </ul>
                 </div>
             </div>
         </div>
     </header>
 
-    <main class="container mx-auto px-4 py-8 space-y-8">
+    <main class="hidden container mx-auto px-4 py-8 space-y-8 max-w-5xl">
 
-        <!-- 1. STATE BUCKET ROLLING TOTALS -->
-        <section>
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="text-2xl font-bold text-teal-300">State SGO Rolling Fund Buckets</h2>
-                <span class="text-xs text-gray-400">Funds are ring-fenced by state per IRC § 25F rules</span>
+        <!-- 1. ADD NEW PARTICIPATING STATE -->
+        <section class="bg-gray-800 p-6 rounded-lg shadow-md border border-teal-700/60">
+            <div class="mb-4">
+                <h2 class="text-2xl font-bold text-teal-300">Add Approved SGO State</h2>
+                <p class="text-xs text-gray-400">Add a newly approved state to <code>sgo_states</code>. Active states immediately appear in public donation and student application dropdowns.</p>
             </div>
-            <div id="stateBucketsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-gray-800 p-5 rounded-lg border border-gray-700">
-                    <p class="text-sm text-gray-400">Loading state buckets...</p>
+
+            <form id="addStateForm" onsubmit="addState(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <div>
+                    <label for="stateSelect" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Select State</label>
+                    <select id="stateSelect" required class="w-full bg-gray-700 text-white text-sm rounded-md px-3 py-2.5 border border-gray-600 focus:ring-teal-500 focus:border-teal-500">
+                        <option value="" disabled selected>Choose a U.S. state...</option>
+                    </select>
                 </div>
-            </div>
+
+                <div>
+                    <label for="isActiveSelect" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Initial Status</label>
+                    <select id="isActiveSelect" class="w-full bg-gray-700 text-white text-sm rounded-md px-3 py-2.5 border border-gray-600 focus:ring-teal-500 focus:border-teal-500">
+                        <option value="true" selected>Active (Live on Site)</option>
+                        <option value="false">Inactive (Staged / Hidden)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <button type="submit" id="addStateBtn" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2.5 px-4 rounded-md text-sm transition shadow">
+                        + Add State to SGO
+                    </button>
+                </div>
+            </form>
         </section>
 
-        <!-- 2. APPLICATION FILTER & QUEUE -->
+        <!-- 2. EXISTING STATES TABLE -->
         <section class="bg-gray-800 p-6 rounded-lg shadow-md border border-gray-700">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+            <div class="flex justify-between items-center mb-4">
                 <div>
-                    <h2 class="text-xl font-bold text-white">Student Tech Applications</h2>
-                    <p class="text-xs text-gray-400">Filter by state bucket to verify income and drop-ship hardware.</p>
-                </div>
-                <div class="flex gap-3">
-                    <select id="filterState" onchange="loadApplications()" class="bg-gray-700 text-white text-sm rounded-md px-3 py-2 border border-gray-600">
-                        <option value="ALL">All Approved States</option>
-                    </select>
-                    <select id="filterStatus" onchange="loadApplications()" class="bg-gray-700 text-white text-sm rounded-md px-3 py-2 border border-gray-600">
-                        <option value="pending">Pending Review</option>
-                        <option value="approved">Approved (Ready to Ship)</option>
-                        <option value="fulfilled">Fulfilled / Shipped</option>
-                        <option value="rejected">Rejected</option>
-                    </select>
+                    <h2 class="text-xl font-bold text-white">Configured SGO States</h2>
+                    <p class="text-xs text-gray-400">Toggle active status or monitor ring-fenced state bucket totals.</p>
                 </div>
             </div>
 
@@ -92,73 +93,48 @@
                 <table class="w-full text-left border-collapse text-sm">
                     <thead>
                         <tr class="border-b border-gray-700 text-teal-300 uppercase text-xs">
-                            <th class="py-3 px-4">ID</th>
-                            <th class="py-3 px-4">State</th>
-                            <th class="py-3 px-4">Student & School</th>
-                            <th class="py-3 px-4">Household / Income</th>
-                            <th class="py-3 px-4">Hardware Needed</th>
-                            <th class="py-3 px-4">Verification Doc</th>
-                            <th class="py-3 px-4 text-right">Actions</th>
+                            <th scope="col" class="py-3 px-4">Code</th>
+                            <th scope="col" class="py-3 px-4">State Name</th>
+                            <th scope="col" class="py-3 px-4">Status</th>
+                            <th scope="col" class="py-3 px-4 text-right">Total Raised</th>
+                            <th scope="col" class="py-3 px-4 text-right">Total Spent</th>
+                            <th scope="col" class="py-3 px-4 text-right">Available</th>
+                            <th scope="col" class="py-3 px-4 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="applicationsTableBody" class="divide-y divide-gray-700">
+                    <tbody id="statesTableBody" class="divide-y divide-gray-700">
                         <tr>
-                            <td colspan="7" class="py-6 text-center text-gray-400">Loading applications...</td>
+                            <td colspan="7" class="py-6 text-center text-gray-400">Loading states...</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </section>
+
     </main>
 
-    <!-- FULFILLMENT & BUCKET DEDUCTION MODAL -->
-    <div id="fulfillModal" class="fixed inset-0 bg-black bg-opacity-70 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-gray-800 text-white rounded-lg shadow-xl max-w-md w-full p-6 border border-teal-600">
-            <h3 class="text-lg font-bold text-teal-300 mb-1">Fulfill & Drop-Ship Hardware</h3>
-            <p id="modalStudentSummary" class="text-xs text-gray-300 mb-4"></p>
-
-            <form id="fulfillForm" class="space-y-3" onsubmit="submitFulfillment(event)">
-                <input type="hidden" id="fulfill_app_id">
-                <input type="hidden" id="fulfill_state_code">
-
-                <div>
-                    <label class="block text-xs text-gray-300 mb-1">Vendor Name (e.g., Dell, Best Buy, Amazon):</label>
-                    <input type="text" id="vendor_name" required class="w-full px-3 py-2 rounded bg-gray-700 border border-gray-600 text-sm">
-                </div>
-
-                <div>
-                    <label class="block text-xs text-gray-300 mb-1">Vendor Order / Invoice Number:</label>
-                    <input type="text" id="vendor_order_number" required class="w-full px-3 py-2 rounded bg-gray-700 border border-gray-600 text-sm">
-                </div>
-
-                <div>
-                    <label class="block text-xs text-gray-300 mb-1">Shipping Tracking Number:</label>
-                    <input type="text" id="tracking_number" required class="w-full px-3 py-2 rounded bg-gray-700 border border-gray-600 text-sm">
-                </div>
-
-                <div>
-                    <label class="block text-xs text-teal-300 font-semibold mb-1">Exact Hardware Cost to Deduct from State Bucket ($):</label>
-                    <input type="number" step="0.01" min="0.01" id="hardware_cost" required placeholder="e.g. 249.99" class="w-full px-3 py-2 rounded bg-gray-700 border border-teal-500 text-sm font-bold">
-                </div>
-
-                <div class="flex gap-3 pt-4">
-                    <button type="submit" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2 rounded-lg text-sm">
-                        Confirm & Deduct from Bucket
-                    </button>
-                    <button type="button" onclick="closeFulfillModal()" class="w-full bg-gray-600 hover:bg-gray-500 text-white font-bold py-2 rounded-lg text-sm">
-                        Cancel
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <script>
-        function redirectTo(url) {
-            window.location.href = url;
-        }
+        const US_STATES = [
+            { code: "AL", name: "Alabama" }, { code: "AK", name: "Alaska" }, { code: "AZ", name: "Arizona" },
+            { code: "AR", name: "Arkansas" }, { code: "CA", name: "California" }, { code: "CO", name: "Colorado" },
+            { code: "CT", name: "Connecticut" }, { code: "DE", name: "Delaware" }, { code: "DC", name: "District of Columbia" },
+            { code: "FL", name: "Florida" }, { code: "GA", name: "Georgia" }, { code: "HI", name: "Hawaii" },
+            { code: "ID", name: "Idaho" }, { code: "IL", name: "Illinois" }, { code: "IN", name: "Indiana" },
+            { code: "IA", name: "Iowa" }, { code: "KS", name: "Kansas" }, { code: "KY", name: "Kentucky" },
+            { code: "LA", name: "Louisiana" }, { code: "ME", name: "Maine" }, { code: "MD", name: "Maryland" },
+            { code: "MA", name: "Massachusetts" }, { code: "MI", name: "Michigan" }, { code: "MN", name: "Minnesota" },
+            { code: "MS", name: "Mississippi" }, { code: "MO", name: "Missouri" }, { code: "MT", name: "Montana" },
+            { code: "NE", name: "Nebraska" }, { code: "NV", name: "Nevada" }, { code: "NH", name: "New Hampshire" },
+            { code: "NJ", name: "New Jersey" }, { code: "NM", name: "New Mexico" }, { code: "NY", name: "New York" },
+            { code: "NC", name: "North Carolina" }, { code: "ND", name: "North Dakota" }, { code: "OH", name: "Ohio" },
+            { code: "OK", name: "Oklahoma" }, { code: "OR", name: "Oregon" }, { code: "PA", name: "Pennsylvania" },
+            { code: "RI", name: "Rhode Island" }, { code: "SC", name: "South Carolina" }, { code: "SD", name: "South Dakota" },
+            { code: "TN", name: "Tennessee" }, { code: "TX", name: "Texas" }, { code: "UT", name: "Utah" },
+            { code: "VT", name: "Vermont" }, { code: "VA", name: "Virginia" }, { code: "WA", name: "Washington" },
+            { code: "WV", name: "West Virginia" }, { code: "WI", name: "Wisconsin" }, { code: "WY", name: "Wyoming" }
+        ];
 
-        function escapeHtml(str) {
+                function escapeHtml(str) {
             if (str === null || str === undefined) return '';
             return String(str)
                 .replace(/&/g, '&amp;')
@@ -168,79 +144,36 @@
                 .replace(/'/g, '&#39;');
         }
 
-        async function checkAuthentication() {
-            const buttons = ['loginButton', 'logoutButton', 'mypageButton', 'validationButton', 'forumButton'];
-            buttons.forEach(id => {
-                const button = document.getElementById(id);
-                if (button) {
-                    button.classList.add('hidden');
-                    button.classList.remove('block');
+        function populateStateOptions(existingCodes = new Set()) {
+            const select = document.getElementById('stateSelect');
+            select.innerHTML = '<option value="" disabled selected>Choose a U.S. state...</option>';
+            US_STATES.forEach(st => {
+                if (!existingCodes.has(st.code)) {
+                    select.add(new Option(`${st.name} (${st.code})`, st.code));
                 }
             });
-
-            let userRole = null;
-            try {
-                const response = await fetch('/api/profile/');
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data && data.user_role) {
-                        userRole = data.user_role;
-                    }
-                }
-            } catch (error) {
-                console.error('Error fetching user profile:', error);
-            }
-
-            if (userRole === 'admin') {
-                document.getElementById('logoutButton')?.classList.remove('hidden');
-                document.getElementById('logoutButton')?.classList.add('block');
-                document.getElementById('validationButton')?.classList.remove('hidden');
-                document.getElementById('validationButton')?.classList.add('block');
-                document.getElementById('forumButton')?.classList.remove('hidden');
-                document.getElementById('forumButton')?.classList.add('block');
-            } else if (userRole === 'teacher') {
-                document.getElementById('logoutButton')?.classList.remove('hidden');
-                document.getElementById('logoutButton')?.classList.add('block');
-                document.getElementById('mypageButton')?.classList.remove('hidden');
-                document.getElementById('mypageButton')?.classList.add('block');
-                document.getElementById('forumButton')?.classList.remove('hidden');
-                document.getElementById('forumButton')?.classList.add('block');
-                document.getElementById('validationButton')?.classList.remove('hidden');
-                document.getElementById('validationButton')?.classList.add('block');
-            } else {
-                document.getElementById('loginButton')?.classList.remove('hidden');
-                document.getElementById('loginButton')?.classList.add('block');
-            }
         }
 
         function toggleMenu() {
             const menuItems = document.getElementById('menuItems');
-            menuItems.classList.toggle('hidden');
-            if (!menuItems.classList.contains('hidden')) {
-                checkAuthentication();
-            }
+            const isHidden = menuItems.classList.toggle('hidden');
+            document.getElementById('hamburgerButton').setAttribute('aria-expanded', String(!isHidden));
         }
 
-        async function logout() {
-            try {
-                await fetch('/profile/logout/', { method: 'POST', headers: { 'Content-Type': 'application/json' }});
-                window.location.href = '/';
-            } catch (error) {
-                console.error('Error during logout:', error);
+        // The hamburger is hidden at 1024px and wider (Tailwind "lg"), so close its menu if the window grows past that.
+        window.matchMedia('(min-width: 1024px)').addEventListener('change', function (e) {
+            if (e.matches) {
+                document.getElementById('menuItems').classList.add('hidden');
+                document.getElementById('hamburgerButton').setAttribute('aria-expanded', 'false');
             }
-        }
+        });
 
-        async function mypage() {
-            try {
-                const response = await fetch('/profile/myinfo/', { method: 'GET', headers: { 'Content-Type': 'application/json' }});
-                if (response.ok) window.location.href = '/pages/teacher.html';
-                else window.location.href = '/';
-            } catch (error) {
-                window.location.href = '/';
-            }
-        }
 
-        // STRICT ADMIN PERMISSION CHECK ON PAGE LOAD
+
+
+
+
+                        // STRICT ADMIN PERMISSION CHECK ON PAGE LOAD
         async function checkAdminPermission() {
             try {
                 const response = await fetch('/api/profile/');
@@ -253,178 +186,129 @@
                     window.location.href = '/pages/403.html';
                     return;
                 }
-                await Promise.all([loadStateBuckets(), loadApplications()]);
+                document.querySelector('main').classList.remove('hidden');
+                await loadStates();
             } catch (error) {
                 console.error('Error verifying admin permission:', error);
                 window.location.href = '/pages/403.html';
             }
         }
 
-        async function loadStateBuckets() {
+        async function loadStates() {
+            const tbody = document.getElementById('statesTableBody');
             try {
-                const res = await fetch('/api/sgo/admin/buckets/');
-                if (!res.ok) throw new Error('Failed to load buckets');
-                const buckets = await res.json();
+                const res = await fetch('/api/sgo/admin/states/');
+                if (!res.ok) throw new Error('Failed to load states');
+                const states = await res.json();
 
-                const grid = document.getElementById('stateBucketsGrid');
-                const filterSelect = document.getElementById('filterState');
-                const currentSelection = filterSelect.value;
+                const existingCodes = new Set(states.map(s => s.code));
+                populateStateOptions(existingCodes);
 
-                grid.innerHTML = '';
-                filterSelect.innerHTML = '<option value="ALL">All Approved States</option>';
-
-                buckets.forEach(b => {
-                    const opt = new Option(`${b.state_name} ($${Number(b.available_balance).toFixed(2)} avail)`, b.state_code);
-                    filterSelect.add(opt);
-
-                    const badgeClass = b.is_active
-                        ? 'bg-teal-900 text-teal-300'
-                        : 'bg-gray-700 text-gray-400';
-                    const badgeLabel = b.is_active ? 'Active' : 'Inactive';
-
-                    grid.innerHTML += `
-                        <div class="bg-gray-800 p-5 rounded-lg border border-teal-700/60 shadow">
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="text-lg font-bold text-white">${escapeHtml(b.state_name)} (${escapeHtml(b.state_code)})</span>
-                                <span class="${badgeClass} text-xs px-2 py-0.5 rounded-full">${badgeLabel}</span>
-                            </div>
-                            <p class="text-xs text-gray-400 uppercase tracking-wider">Available Bucket Balance</p>
-                            <p class="text-2xl font-extrabold text-emerald-400 my-1">$${Number(b.available_balance).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
-                            <div class="text-xs text-gray-400 flex justify-between pt-2 border-t border-gray-700 mt-2">
-                                <span>Raised: $${Number(b.total_raised).toLocaleString()}</span>
-                                <span>Spent: $${Number(b.total_spent).toLocaleString()}</span>
-                            </div>
-                        </div>
-                    `;
-                });
-
-                if ([...filterSelect.options].some(o => o.value === currentSelection)) {
-                    filterSelect.value = currentSelection;
-                }
-            } catch (err) {
-                console.error(err);
-            }
-        }
-
-        async function loadApplications() {
-            const state = document.getElementById('filterState').value;
-            const status = document.getElementById('filterStatus').value;
-            const tbody = document.getElementById('applicationsTableBody');
-
-            try {
-                const res = await fetch(`/api/sgo/admin/applications/?state=${encodeURIComponent(state)}&status=${encodeURIComponent(status)}`);
-                if (!res.ok) throw new Error('Failed to load applications');
-                const apps = await res.json();
-
-                if (apps.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-gray-400">No applications found for this filter.</td></tr>';
+                if (states.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-gray-400">No states configured yet. Add one above.</td></tr>';
                     return;
                 }
 
-                tbody.innerHTML = apps.map(app => `
-                    <tr class="hover:bg-gray-750">
-                        <td class="py-3 px-4 font-mono text-xs">#${escapeHtml(app.id)}</td>
-                        <td class="py-3 px-4 font-bold text-teal-300">${escapeHtml(app.state_code)}</td>
-                        <td class="py-3 px-4">
-                            <div class="font-semibold text-white">${escapeHtml(app.student_name)} (${escapeHtml(app.student_grade)})</div>
-                            <div class="text-xs text-gray-400">${escapeHtml(app.school_name)}</div>
-                            <div class="text-xs text-gray-400">${escapeHtml(app.shipping_street)}, ${escapeHtml(app.shipping_city)} ${escapeHtml(app.shipping_zip)}</div>
-                        </td>
-                        <td class="py-3 px-4">
-                            <div>Size: ${escapeHtml(app.household_size)}</div>
-                            <div class="text-xs text-gray-400">$${Number(app.annual_income).toLocaleString()}/yr</div>
-                        </td>
-                        <td class="py-3 px-4">${escapeHtml(app.hardware_type)}</td>
-                        <td class="py-3 px-4">
-                            <a href="${escapeHtml(app.verification_doc_url)}" target="_blank" rel="noopener noreferrer" class="text-teal-400 underline text-xs">View Proof</a>
-                        </td>
-                        <td class="py-3 px-4 text-right space-x-2">
-                            ${app.status === 'pending' ? `
-                                <button onclick="approveApplication(${Number(app.id)})" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-1.5 rounded">Approve</button>
-                                <button onclick="rejectApplication(${Number(app.id)})" class="bg-red-700 hover:bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded">Reject</button>
-                            ` : ''}
-                            ${app.status === 'approved' ? `
-                                <button 
-                                    data-id="${Number(app.id)}" 
-                                    data-state="${escapeHtml(app.state_code)}" 
-                                    data-student="${escapeHtml(app.student_name)}" 
-                                    data-hardware="${escapeHtml(app.hardware_type)}"
-                                    onclick="openFulfillModalFromBtn(this)" 
-                                    class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded">
-                                    Drop-Ship & Deduct
+                tbody.innerHTML = states.map(st => {
+                    const raised = Number(st.total_raised || 0);
+                    const spent = Number(st.total_spent || 0);
+                    const available = raised - spent;
+
+                    const statusBadge = st.is_active
+                        ? '<span class="bg-teal-900 text-teal-300 text-xs px-2.5 py-0.5 rounded-full font-semibold">Active</span>'
+                        : '<span class="bg-gray-700 text-gray-400 text-xs px-2.5 py-0.5 rounded-full font-semibold">Inactive</span>';
+
+                    const toggleLabel = st.is_active ? 'Deactivate' : 'Activate';
+                    const toggleBtnClass = st.is_active
+                        ? 'bg-gray-700 hover:bg-gray-600 text-gray-200'
+                        : 'bg-emerald-700 hover:bg-emerald-600 text-white';
+
+                    return `
+                        <tr class="hover:bg-gray-700/50">
+                            <td class="py-3 px-4 font-mono font-bold text-teal-300">${escapeHtml(st.code)}</td>
+                            <td class="py-3 px-4 font-semibold text-white">${escapeHtml(st.name)}</td>
+                            <td class="py-3 px-4">${statusBadge}</td>
+                            <td class="py-3 px-4 text-right">$${raised.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                            <td class="py-3 px-4 text-right">$${spent.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                            <td class="py-3 px-4 text-right font-bold text-emerald-400">$${available.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                            <td class="py-3 px-4 text-right">
+                                <button
+                                    data-code="${escapeHtml(st.code)}"
+                                    data-active="${st.is_active ? 'false' : 'true'}"
+                                    onclick="toggleStateStatus(this)"
+                                    class="${toggleBtnClass} text-xs font-bold px-3 py-1.5 rounded transition">
+                                    ${toggleLabel}
                                 </button>
-                            ` : ''}
-                            ${app.status === 'fulfilled' ? `
-                                <span class="text-xs text-emerald-400 font-semibold">Shipped ($${Number(app.hardware_cost).toFixed(2)})</span>
-                            ` : ''}
-                            ${app.status === 'rejected' ? `
-                                <span class="text-xs text-red-400 font-semibold">Rejected</span>
-                            ` : ''}
-                        </td>
-                    </tr>
-                `).join('');
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
             } catch (err) {
                 console.error(err);
+                tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-red-400">Error loading states from server.</td></tr>';
             }
         }
 
-        async function approveApplication(appId) {
-            if (!confirm('Verify income eligibility and approve this student application?')) return;
-            const res = await fetch(`/api/sgo/admin/applications/${appId}/approve/`, { method: 'POST' });
-            if (res.ok) {
-                loadApplications();
-            } else {
-                alert('Error approving application.');
-            }
-        }
-
-        async function rejectApplication(appId) {
-            if (!confirm('Reject this student application?')) return;
-            const res = await fetch(`/api/sgo/admin/applications/${appId}/reject/`, { method: 'POST' });
-            if (res.ok) {
-                loadApplications();
-            } else {
-                alert('Error rejecting application.');
-            }
-        }
-
-        function openFulfillModalFromBtn(btn) {
-            const { id, state, student, hardware } = btn.dataset;
-            document.getElementById('fulfillForm').reset();
-            document.getElementById('fulfill_app_id').value = id;
-            document.getElementById('fulfill_state_code').value = state;
-            document.getElementById('modalStudentSummary').textContent = `Student: ${student} | State Bucket: ${state} | Requested: ${hardware}`;
-            document.getElementById('fulfillModal').classList.remove('hidden');
-        }
-
-        function closeFulfillModal() {
-            document.getElementById('fulfillModal').classList.add('hidden');
-        }
-
-        async function submitFulfillment(event) {
+        async function addState(event) {
             event.preventDefault();
-            const appId = document.getElementById('fulfill_app_id').value;
-            const payload = {
-                state_code: document.getElementById('fulfill_state_code').value,
-                vendor_name: document.getElementById('vendor_name').value,
-                vendor_order_number: document.getElementById('vendor_order_number').value,
-                tracking_number: document.getElementById('tracking_number').value,
-                hardware_cost: parseFloat(document.getElementById('hardware_cost').value)
-            };
+            const code = document.getElementById('stateSelect').value;
+            const isActive = document.getElementById('isActiveSelect').value === 'true';
+            const stateObj = US_STATES.find(s => s.code === code);
+            if (!stateObj) return;
 
-            const res = await fetch(`/api/sgo/admin/applications/${appId}/fulfill/`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
+            const btn = document.getElementById('addStateBtn');
+            btn.disabled = true;
 
-            if (res.ok) {
-                closeFulfillModal();
-                await Promise.all([loadStateBuckets(), loadApplications()]);
-                alert('Fulfillment recorded and cost deducted from state bucket!');
-            } else {
-                const err = await res.json();
-                alert(err.detail || 'Error recording fulfillment (check if state bucket has sufficient balance).');
+            try {
+                const res = await fetch('/api/sgo/admin/states/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        code: stateObj.code,
+                        name: stateObj.name,
+                        is_active: isActive
+                    })
+                });
+
+                let data = {};
+                try { data = await res.json(); } catch (_) {}
+                if (res.ok) {
+                    await loadStates();
+                } else {
+                    alert(data.detail || 'Failed to add state.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error while adding state.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function toggleStateStatus(btn) {
+            const code = btn.dataset.code;
+            const newActive = btn.dataset.active === 'true';
+            const actionWord = newActive ? 'activate' : 'deactivate';
+
+            if (!confirm(`Are you sure you want to ${actionWord} ${code}?`)) return;
+
+            try {
+                const res = await fetch(`/api/sgo/admin/states/${encodeURIComponent(code)}/status/`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ is_active: newActive })
+                });
+
+                if (res.ok) {
+                    await loadStates();
+                } else {
+                    let data = {};
+                    try { data = await res.json(); } catch (_) {}
+                    alert(data.detail || 'Failed to update state status.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error while updating state.');
             }
         }
 

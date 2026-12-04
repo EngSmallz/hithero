@@ -9,15 +9,18 @@ from passlib.hash import sha256_crypt
 from sqlalchemy import String
 from sqlalchemy.sql import select, cast, update
 
+from app.config import SITE_BASE_URL
 from app.database import SessionLocal
-from app.dependencies import get_current_id, get_current_role, get_current_email
+from app.dependencies import get_current_id, get_current_role, get_current_email, require_login
 from app.limiter import limiter
 from app.models import NewUsers, RegisteredUsers, PasswordResetToken
+from app.security import hash_reset_token
 from app.services.emailer import render_email_template, send_email, send_registration_email
-from app.utils import verify_recaptcha
+from app.utils import utcnow, verify_recaptcha
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
 
 ###api used to register a new user (and only a new user) into the new_user list
 @router.post("/profile/register/")
@@ -48,9 +51,12 @@ async def register_user(request: Request, name: str = Form(...), email: str = Fo
         db.commit()
         send_registration_email(email)
         return {"message": "User registered successfully. You should recieve an email shortly. Please check your spam folder"}
-    except Exception as e:
-        logger.error(f"Registration error: {str(e)}")
+    except Exception:
+        db.rollback()
+        logger.exception("Registration error")
         return {"message": "Registration unsuccessful. Please try again later."}
+    finally:
+        db.close()
 
 ###api used to create cookie based session via authentication with registered_user table
 @router.post("/profile/login/")
@@ -62,20 +68,23 @@ async def login_user(request: Request, email: str = Form(...), password: str = F
         result = db.execute(query)
         user = result.fetchone()
         if user:
+            user_id = user[0].id
+            user_role = user[0].role
+            create_count = user[0].createCount
             hashed_password = user[0].password
             if sha256_crypt.verify(password, hashed_password):
-                message = "Login successful as " + user[0].role
+                message = "Login successful as " + user_role
                 request.session["user_email"] = email
-                request.session["user_role"] = user[0].role
-                request.session["user_id"] = user[0].id
-                return JSONResponse(content={"message": message, "createCount": user[0].createCount, "role": user[0].role})
+                request.session["user_role"] = user_role
+                request.session["user_id"] = user_id
+                return JSONResponse(content={"message": message, "createCount": create_count, "role": user_role})
             else:
                 message = "Invalid login credentials."
         else:
             message = "Invalid login credentials."
         return JSONResponse(content={"message": message})
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
+    except Exception:
+        logger.exception("Internal Server Error in login")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
@@ -83,10 +92,10 @@ async def login_user(request: Request, email: str = Form(...), password: str = F
 ##end cookie session
 @router.post("/profile/logout/")
 async def logout_user(request: Request):
-    if "user_id" in request.session:
-        del request.session["user_id"]
-        del request.session["user_role"]
-        del request.session["user_email"]
+    # Remove only the login keys (the other session keys hold the teacher page being browsed).
+    # pop(..., None) avoids the KeyError the old `del` raised if one of the keys was missing.
+    for key in ("user_id", "user_role", "user_email"):
+        request.session.pop(key, None)
     return RedirectResponse(url="/", status_code=303)
 
 ###api gets the current session info of the logged in user
@@ -104,7 +113,7 @@ async def get_user_profile(email: str = Depends(get_current_email), role: str = 
 
 ##api lets the logged in user update their password
 @router.post("/profile/update_password/")
-async def update_password(request: Request, id: int = Depends(get_current_id), old_password: str = Form(...), new_password: str = Form(...), new_password_confirmed: str = Form(...)):
+async def update_password(request: Request, id: int = Depends(require_login), old_password: str = Form(...), new_password: str = Form(...), new_password_confirmed: str = Form(...)):
     db = SessionLocal()
     try:
         if new_password == new_password_confirmed:
@@ -121,8 +130,9 @@ async def update_password(request: Request, id: int = Depends(get_current_id), o
                 return {"message": "Invalid old password"}
         else:
             return {"message": "New passwords do not match."}
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
+    except Exception:
+        db.rollback()
+        logger.exception("Internal Server Error in update_password")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
@@ -138,13 +148,19 @@ async def forgot_password(request: Request, email: str = Form(...)):
         if user:
             # Generate a secure token
             token = secrets.token_urlsafe(32)
-            expires_at = datetime.datetime.utcnow() + datetime.timedelta(hours=1)
-            # Store the token
-            reset_token = PasswordResetToken(email=email, token=token, expires_at=expires_at)
+            expires_at = utcnow() + datetime.timedelta(hours=1)
+            # A new request cancels any reset links that were sent earlier and not yet used
+            db.execute(
+                update(PasswordResetToken)
+                .where((cast(PasswordResetToken.email, String) == cast(email, String)) & (PasswordResetToken.used == 0))
+                .values(used=1)
+            )
+            # Store only a hash of the token; the real token only ever exists in the email
+            reset_token = PasswordResetToken(email=email, token=hash_reset_token(token), expires_at=expires_at)
             db.add(reset_token)
             db.commit()
             # Send email with link instead of temp password
-            reset_link = f"https://www.helpteachers.net/pages/reset_password.html?token={token}"
+            reset_link = f"{SITE_BASE_URL}/pages/reset_password.html?token={token}"
             template_data = {
                 'recipient_name': email,
                 'message_body': (
@@ -160,9 +176,9 @@ async def forgot_password(request: Request, email: str = Form(...)):
         else:
             time.sleep(1)
         return JSONResponse(content={"message": "If an account exists, a reset link will be sent to your email."})
-    except Exception as e:
+    except Exception:
         db.rollback()
-        logger.error(f"Internal Server Error: {str(e)}") 
+        logger.exception("Internal Server Error in forgot_password")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
@@ -173,11 +189,11 @@ async def reset_password(token: str = Form(...), new_password: str = Form(...), 
     try:
         if new_password != confirm_password:
             raise HTTPException(status_code=400, detail="Passwords do not match.")
-        # Look up the token
+        # Look up the token (stored as a hash)
         reset = db.query(PasswordResetToken).filter(
-            PasswordResetToken.token == token,
+            PasswordResetToken.token == hash_reset_token(token),
             PasswordResetToken.used == 0,
-            PasswordResetToken.expires_at > datetime.datetime.utcnow()
+            PasswordResetToken.expires_at > utcnow()
         ).first()
         if not reset:
             raise HTTPException(status_code=400, detail="Invalid or expired reset token.")
@@ -192,9 +208,9 @@ async def reset_password(token: str = Form(...), new_password: str = Form(...), 
         return JSONResponse(content={"message": "Password reset successfully. You can now log in."})
     except HTTPException:
         raise
-    except Exception as e:
+    except Exception:
         db.rollback()
-        logger.error(f"Internal Server Error: {str(e)}") 
+        logger.exception("Internal Server Error in reset_password")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()

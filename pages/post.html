@@ -5,12 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="page-title">Homeroom Heroes - Discussion Detail</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fraunces:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
     <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
     <link rel="stylesheet" href="/static/style.css"> 
-    <!-- GOOGLE ADSENSE -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2827692846371935"
-     crossorigin="anonymous"></script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17482080573"></script>
     <script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'AW-17482080573'); </script> 
@@ -37,9 +34,9 @@
             </div>
 
             <div class="relative">
-                <button id="hamburgerButton" class="text-white text-3xl focus:outline-none **md:hidden**" onclick="toggleMenu()">☰</button>
+                <button id="hamburgerButton" type="button" aria-label="Open menu" aria-controls="menuItems" aria-expanded="false" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
 
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden **md:hidden**" id="menuItems">
+                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
                     
                     <nav class="md:hidden">
                         <ul class="flex flex-col text-base p-1">
@@ -49,7 +46,7 @@
                             <li><a href="/pages/about.html" class="listButton block">About</a></li>
                             <li><a href="/pages/contact.html" class="listButton block">Contact</a></li>
                             <li><a href="/pages/partners.html" class="listButton block">Partners</a></li>
-                            <hr class="my-1 border-green-700"> </ul>
+                            <li aria-hidden="true"><hr class="my-1 border-green-700"></li> </ul>
                     </nav>
                     
                     <button id="loginButton" class="listButton hidden" onclick="redirectTo('/pages/login.html')">Login</button>
@@ -87,14 +84,14 @@
 
     <footer class="bg-gray-800 text-white py-6 mt-8 rounded-t-lg shadow-inner text-center">
         <div class="container mx-auto px-4 text-sm">
-            <p>&copy; 2024 Homeroom Heroes. All rights reserved.</p>
+            <p>&copy; <span class="js-year">2024</span> Homeroom Heroes. All rights reserved.</p>
         </div>
     </footer>
     
-    <div id="floating-message" class="fixed top-4 right-4 z-50 p-4 rounded-lg shadow-xl text-white font-semibold transition-opacity duration-300"></div>
+    <div id="floating-message" role="status" aria-live="polite" class="fixed top-4 right-4 z-50 p-4 rounded-lg shadow-xl text-white font-semibold transition-opacity duration-300"></div>
 
     <div id="modal-backdrop" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden z-50 transition-opacity duration-300"></div>
-    <div id="confirmation-modal" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white p-8 rounded-xl shadow-2xl z-50 w-full max-w-sm hidden text-gray-800">
+    <div id="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white p-8 rounded-xl shadow-2xl z-50 w-full max-w-sm hidden text-gray-800">
         <h3 class="text-xl font-bold mb-4" id="modal-title">Confirm Deletion</h3>
         <p class="mb-6" id="modal-message">This action cannot be undone. Are you absolutely sure you want to permanently delete this item?</p>
         <div class="flex justify-end space-x-4">
@@ -105,23 +102,111 @@
 
 
     <script>
-        // --- Global State ---
-        let currentUserRole = null; 
-        let currentPostId = null; 
-        let currentUserId = null; // *** ADDED: Store the current logged-in user's ID for ownership checks ***
-
-        // --- Utility Functions ---
-
-        // Helper function for redirection
-        function redirectTo(url) {
+function redirectTo(url) {
             window.location.href = url;
         }
 
-        // Function to toggle the mobile menu visibility
         function toggleMenu() {
-            var menuItems = document.getElementById('menuItems');
-            menuItems.classList.toggle('hidden');
+            const menuItems = document.getElementById('menuItems');
+            const isHidden = menuItems.classList.toggle('hidden');
+            document.getElementById('hamburgerButton').setAttribute('aria-expanded', String(!isHidden));
+            // Refresh the account buttons whenever the menu is opened
+            if (!isHidden) {
+                checkAuthentication();
+            }
         }
+
+        // Show the right account buttons in the hamburger menu for the logged-in role
+        async function checkAuthentication() {
+            const buttons = ['loginButton', 'logoutButton', 'mypageButton', 'validationButton', 'forumButton'];
+            buttons.forEach(id => {
+                const button = document.getElementById(id);
+                if (button) {
+                    button.classList.add('hidden');
+                    button.classList.remove('block');
+                }
+            });
+            const show = id => {
+                const button = document.getElementById(id);
+                if (button) {
+                    button.classList.remove('hidden');
+                    button.classList.add('block');
+                }
+            };
+
+            let userRole = null;
+            try {
+                const response = await fetch('/api/profile/');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && data.user_role) {
+                        userRole = data.user_role;
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching user profile:', error);
+            }
+
+            if (userRole === 'teacher') {
+                ['mypageButton', 'forumButton', 'validationButton', 'logoutButton'].forEach(show);
+            } else if (userRole === 'admin') {
+                ['forumButton', 'validationButton', 'logoutButton'].forEach(show);
+            } else {
+                show('loginButton');
+            }
+        }
+
+        async function logout() {
+            try {
+                const response = await fetch('/profile/logout/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                });
+                if (response.ok) {
+                    window.location.href = '/';
+                } else {
+                    console.error('Logout failed:', response.status);
+                    alert('Logout failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error during logout:', error);
+                alert('An error occurred during logout. Please try again.');
+            }
+        }
+
+        async function mypage() {
+            try {
+                const response = await fetch('/profile/myinfo/', {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' },
+                });
+                if (response.ok) {
+                    window.location.href = '/pages/teacher.html';
+                } else {
+                    console.error('Error fetching my page info:', response.status);
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                console.error('Error fetching my page info:', error);
+                window.location.href = '/';
+            }
+        }
+
+        // Keep the footer copyright year current
+        document.querySelectorAll('.js-year').forEach(el => { el.textContent = new Date().getFullYear(); });
+
+        // --- Global State ---
+        let currentUserRole = null; 
+        let currentPostId = null; 
+        let currentUserId = null;
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        } // *** ADDED: Store the current logged-in user's ID for ownership checks ***
+
+        // --- Utility Functions ---
 
         // Utility function to format dates
         function formatDate(dateString) {
@@ -208,11 +293,10 @@
             // Check if the current user is the author OR an admin
             if (currentUserRole === 'admin' || currentUserId === comment.user_id) {
                 // --- NEW: Edit Button ---
-                const safeContent = comment.content.replace(/'/g, "\\'").replace(/\n/g, "\\n");
 
                 const editButtonHtml = `
                     <button 
-                        onclick="promptEditCommentForm(${comment.id}, '${safeContent}')"
+                        onclick="promptEditCommentForm(${Number(comment.id)})"
                         title="Edit Comment"
                         class="text-blue-500 hover:text-blue-700 transition duration-150 ease-in-out p-1 rounded-full hover:bg-blue-100 mr-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
@@ -222,7 +306,7 @@
                 // --- Existing: Delete Button ---
                 const deleteButtonHtml = `
                     <button 
-                        onclick="promptDeleteCommentConfirmation(${comment.id})"
+                        onclick="promptDeleteCommentConfirmation(${Number(comment.id)})"
                         title="Delete Comment"
                         class="text-red-500 hover:text-red-700 transition duration-150 ease-in-out p-1 rounded-full hover:bg-red-100">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
@@ -233,12 +317,12 @@
 
             // Updated HTML structure to support in-place editing
             return `
-                <div id="comment-${comment.id}" class="bg-gray-50 p-4 rounded-lg shadow-inner border-l-4 border-green-500">
+                <div id="comment-${Number(comment.id)}" class="bg-gray-50 p-4 rounded-lg shadow-inner border-l-4 border-green-500">
                     
-                    <div id="comment-display-${comment.id}">
-                        <p class="comment-content text-sm text-gray-700 whitespace-pre-wrap overflow-wrap break-word">${comment.content}</p>
+                    <div id="comment-display-${Number(comment.id)}">
+                        <p class="comment-content text-sm text-gray-700 whitespace-pre-wrap overflow-wrap break-word">${escapeHtml(comment.content)}</p>
                         <div class="text-xs text-gray-500 mt-2 flex justify-between items-center">
-                            <span>Comment by User ID: <span class="font-semibold">${comment.user_id}</span></span> 
+                            <span>Comment by User ID: <span class="font-semibold">${escapeHtml(comment.user_id)}</span></span> 
                             <span class="flex items-center">
                                 <span>${formatDate(comment.created_at)}</span>
                                 ${actionButtonsHtml} 
@@ -246,7 +330,7 @@
                         </div>
                     </div>
                     
-                    <div id="comment-edit-${comment.id}" class="hidden">
+                    <div id="comment-edit-${Number(comment.id)}" class="hidden">
                         </div>
 
                 </div>
@@ -262,7 +346,9 @@
          * @param {number} commentId - The ID of the comment to edit.
          * @param {string} content - The current content of the comment (escaped).
          */
-        function promptEditCommentForm(commentId, content) {
+        function promptEditCommentForm(commentId) {
+            const contentEl = document.querySelector(`#comment-display-${commentId} .comment-content`);
+            const content = contentEl ? contentEl.textContent : '';
             const displayArea = document.getElementById(`comment-display-${commentId}`);
             const editArea = document.getElementById(`comment-edit-${commentId}`);
             
@@ -274,7 +360,7 @@
                 <form id="edit-comment-form-${commentId}" onsubmit="handleCommentEditSubmission(event, ${commentId})">
                     <textarea id="edit-comment-content-${commentId}" name="content" 
                             class="w-full p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 resize-y min-h-[80px] text-gray-800" 
-                            required>${content.replace(/\\n/g, '\n')}</textarea>
+                            required>${escapeHtml(content)}</textarea>
                     
                     <div class="flex justify-end space-x-2 mt-2">
                         <button type="button" onclick="cancelCommentEdit(${commentId})" 
@@ -365,7 +451,7 @@
             commentsListContainer.innerHTML = '<p class="text-gray-400 text-center p-4">Loading comments...</p>'; 
 
             try {
-                const response = await fetch(`/forum/comments/${postId}/`);
+                const response = await fetch(`/forum/comments/${encodeURIComponent(postId)}/`);
 
                 if (response.ok) {
                     const comments = await response.json();
@@ -373,15 +459,9 @@
                     // Clear the loading message
                     commentsListContainer.innerHTML = ''; 
                     
-                    // --- CORE MODIFICATION: INSERT AD AS THE FIRST ELEMENT ---
-                    commentsListContainer.insertAdjacentHTML('beforeend', createAdSenseHtml());
-                    
-                    // Immediately run the AdSense script to process the newly inserted ad unit
-                    runAdSenseScript();
-                    // -------------------------------------------------------
 
                     if (comments.length === 0) {
-                        // If there are no *real* comments, append a message after the ad
+                        // If there are no comments yet, show a friendly message
                         commentsListContainer.insertAdjacentHTML('beforeend', '<p class="text-gray-500 p-4">No comments yet. Be the first to start the discussion!</p>');
                         return;
                     }
@@ -393,7 +473,7 @@
 
                 } else {
                     const errorData = await response.json();
-                    commentsListContainer.innerHTML = `<p class="text-red-500 p-4">Failed to load comments: ${errorData.detail || 'Server error.'}</p>`;
+                    commentsListContainer.innerHTML = `<p class="text-red-500 p-4">Failed to load comments: ${escapeHtml(errorData.detail || 'Server error.')}</p>`;
                 }
             } catch (error) {
                 console.error("Network error fetching comments:", error);
@@ -424,7 +504,22 @@
          * @param {Event} event - The form submission event.
          * @param {number} postId - The ID of the post the comment belongs to.
          */
+        let commentInFlight = false;
         async function handleCommentSubmission(event, postId) {
+            event.preventDefault();
+            if (commentInFlight) return;
+            commentInFlight = true;
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            if (submitBtn) submitBtn.disabled = true;
+            try {
+                await submitComment(event, postId);
+            } finally {
+                commentInFlight = false;
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        }
+
+        async function submitComment(event, postId) {
             event.preventDefault(); // Stop the default form submission and page reload
 
             const contentTextarea = document.getElementById('comment-content');
@@ -591,8 +686,6 @@
             // Sanitize strings for use within the JS function call in HTML onclick
             // Crucial: Replace single quotes with their escaped equivalent (\')
             // Crucial: Replace newlines with their escaped equivalent (\n) for textarea pre-fill
-            const safeTitle = post.title.replace(/'/g, "\\'");
-            const safeContent = post.content.replace(/'/g, "\\'").replace(/\n/g, "\\n");
 
 
             // --- NEW: Generate the Edit Post Button HTML (only if the user is the author) ---
@@ -600,8 +693,7 @@
             if (currentUserId === post.user_id) {
                 editButtonHtml = `
                     <button id="edit-post-btn"
-                        data-post-id="${post.id}"
-                        data-post-title="${post.title.replace(/"/g, '&quot;')}" 
+                        data-post-id="${Number(post.id)}" 
                         onclick="prepareEditForm(this)"
                         title="Edit Post"
                         class="mt-4 mr-2 px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition duration-300 ease-in-out flex items-center">
@@ -616,7 +708,7 @@
             if (currentUserRole === 'admin') {
                 deleteButtonHtml = `
                     <button id="delete-post-btn"
-                        onclick="promptDeleteConfirmation(${post.id})"
+                        onclick="promptDeleteConfirmation(${Number(post.id)})"
                         title="Delete Post"
                         class="mt-4 px-4 py-2 bg-red-600 text-white font-semibold rounded-lg shadow-md hover:bg-red-700 transition duration-300 ease-in-out flex items-center">
                         <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
@@ -635,7 +727,7 @@
                         
                         <div class="flex items-center space-x-3 mb-3 md:mb-0">
                             <button id="upvote-btn" 
-                                            onclick="handleVote(${post.id}, 1)" 
+                                            onclick="handleVote(${Number(post.id)}, 1)" 
                                             title="Upvote"
                                             class="text-gray-500 hover:text-green-600 active:text-green-800 transition duration-150 ease-in-out p-2 rounded-full bg-gray-100 hover:bg-green-100 shadow-md">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -643,10 +735,10 @@
                                 </svg>
                             </button>
                             
-                            <span id="upvote-count" class="text-2xl font-bold text-gray-800">${post.upvote_count}</span>
+                            <span id="upvote-count" class="text-2xl font-bold text-gray-800">${Number(post.upvote_count) || 0}</span>
                             
                             <button id="downvote-btn" 
-                                            onclick="handleVote(${post.id}, -1)" 
+                                            onclick="handleVote(${Number(post.id)}, -1)" 
                                             title="Downvote"
                                             class="text-gray-500 hover:text-red-600 active:text-red-800 transition duration-150 ease-in-out p-2 rounded-full bg-gray-100 hover:bg-red-100 shadow-md">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -655,7 +747,7 @@
                             </button>
                         </div>
                         
-                        <p class="mt-2 md:mt-0">Posted by <span class="font-semibold text-gray-700">${post.user_id}</span> on ${formattedDate}</p>
+                        <p class="mt-2 md:mt-0">Posted by <span class="font-semibold text-gray-700">${escapeHtml(post.user_id)}</span> on ${formattedDate}</p>
                     </div>
                     
                     <div class="flex items-center">
@@ -666,10 +758,10 @@
                 
                 <div id="post-display-area">
                     <div id="post-title-display" class="pt-4 text-lg">
-                        <h1 class="text-4xl font-extrabold text-green-800 mb-2">${post.title}</h1>
+                        <h1 class="text-4xl font-extrabold text-green-800 mb-2">${escapeHtml(post.title)}</h1>
                     </div>
                     <div class="pt-4 text-lg">
-                        <p id="post-content" style="white-space: pre-wrap; overflow-wrap: break-word;">${post.content}</p>
+                        <p id="post-content" style="white-space: pre-wrap; overflow-wrap: break-word;">${escapeHtml(post.content)}</p>
                     </div>
                 </div>
 
@@ -679,7 +771,7 @@
                 <div class="pt-8 mt-8 border-t border-gray-200">
                     <h3 class="text-2xl font-bold text-green-700 mb-4">Leave a Comment</h3>
                     
-                    <form id="comment-form" onsubmit="handleCommentSubmission(event, ${post.id})">
+                    <form id="comment-form" onsubmit="handleCommentSubmission(event, ${Number(post.id)})">
                         <textarea id="comment-content" name="content" 
                                      class="w-full p-4 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 resize-y min-h-[100px] text-gray-800" 
                                      placeholder="Share your thoughts..." 
@@ -693,7 +785,7 @@
                     
                     <div id="comments-list" class="mt-8 space-y-4">
                         <h3 class="text-2xl font-bold text-green-700 mb-4">
-                            <span id="comment-count-display">${post.comment_count || 0}</span> Comments
+                            <span id="comment-count-display">${Number(post.comment_count) || 0}</span> Comments
                         </h3>
                         <div id="comments-list-container" class="space-y-4">
                             <p class="text-gray-500 p-4">Loading existing comments...</p>
@@ -718,7 +810,7 @@
                 statusBox.classList.add('text-red-600', 'font-bold');
                 statusBox.textContent = `Error: ${message}`;
             } else {
-                 document.getElementById('post-detail-card').innerHTML = `<div id="status-message" class="text-center p-10 text-xl font-bold text-red-600">Error: ${message}</div>`;
+                 document.getElementById('post-detail-card').innerHTML = `<div id="status-message" class="text-center p-10 text-xl font-bold text-red-600">Error: ${escapeHtml(message)}</div>`;
             }
         }
         // ----------------------------------------------------------------------
@@ -733,7 +825,7 @@
          */
         function prepareEditForm(buttonElement) {
             const postId = buttonElement.getAttribute('data-post-id');
-            const title = buttonElement.getAttribute('data-post-title');
+            const title = document.querySelector('#post-title-display h1').textContent;
             
             // Instead of passing content through the button's HTML, 
             // we pull it directly from the text already on the page.
@@ -751,10 +843,10 @@
             editArea.classList.remove('hidden');
 
             editArea.innerHTML = `
-                <form id="edit-post-form" onsubmit="handleEditSubmission(event, ${postId})">
+                <form id="edit-post-form" onsubmit="handleEditSubmission(event, ${Number(postId)})">
                     <div class="mb-4">
                         <label for="edit-title" class="block text-xl font-bold text-green-700 mb-2">Title</label>
-                        <input type="text" id="edit-title" name="title" value="${title}" 
+                        <input type="text" id="edit-title" name="title" value="${escapeHtml(title)}" 
                             class="w-full p-3 border border-gray-300 rounded-lg text-gray-800 focus:ring-green-500 focus:border-green-500" 
                             required>
                     </div>
@@ -762,7 +854,7 @@
                         <label for="edit-content" class="block text-xl font-bold text-green-700 mb-2">Content</label>
                         <textarea id="edit-content" name="content" 
                                 class="w-full p-4 border border-gray-300 rounded-lg text-gray-800 focus:ring-green-500 focus:border-green-500 resize-y min-h-[200px]" 
-                                required>${content}</textarea>
+                                required>${escapeHtml(content)}</textarea>
                     </div>
                     <div class="flex space-x-4">
                         <button type="submit" 
@@ -855,7 +947,7 @@
 
             try {
                 // Assuming the API endpoint is /forum/get_post?post_id=<ID>
-                const apiUrl = `/forum/get_post?post_id=${postId}`;
+                const apiUrl = `/forum/get_post?post_id=${encodeURIComponent(postId)}`;
                 const response = await fetch(apiUrl);
 
                 if (response.ok) {
@@ -880,7 +972,18 @@
          * @param {number} postId - The ID of the post being voted on.
          * @param {1 | -1} voteType - 1 for Upvote, -1 for Downvote.
          */
+        let voteInFlight = false;
         async function handleVote(postId, voteType) {
+            if (voteInFlight) return;
+            voteInFlight = true;
+            try {
+                await submitVote(postId, voteType);
+            } finally {
+                voteInFlight = false;
+            }
+        }
+
+        async function submitVote(postId, voteType) {
             const payload = { vote_type: voteType };
             
             try {
@@ -914,7 +1017,7 @@
          * @param {number} postId - The ID of the post to delete.
          */
         function promptDeleteConfirmation(postId) {
-            if (!currentUserRole === 'admin') {
+            if (currentUserRole !== 'admin') {
                 showFloatingMessage('Access denied. Only administrators can delete posts.', 'error');
                 return;
             }
@@ -968,131 +1071,35 @@
         
         // --- Authentication/Navigation Functions ---
 
-        async function checkAuthentication() {
-            const buttons = ['loginButton', 'logoutButton', 'mypageButton', 'validationButton', 'forumButton'];
-            buttons.forEach(id => {
-                const button = document.getElementById(id);
-                if (button) {
-                    button.classList.add('hidden');
-                    button.classList.remove('block');
-                }
-            });
+        // --- Initializers ---
 
-            currentUserRole = null; // Reset role state
-            currentUserId = null; // Reset user ID state
-
+        // Load who is logged in (needed for edit/delete buttons), then load the post
+        async function initPost() {
+            currentUserRole = null;
+            currentUserId = null;
             try {
-                // Assuming this endpoint returns {user_role: "...", user_id: 123}
-                const response = await fetch('/api/profile/'); 
+                const response = await fetch('/api/profile/');
                 if (response.ok) {
                     const data = await response.json();
-                    currentUserRole = data?.user_role; // Store the role globally
-                    currentUserId = data?.user_id; // Store the user ID globally
+                    currentUserRole = data?.user_role || null;
+                    currentUserId = data?.user_id ?? null;
                 }
             } catch (error) {
                 console.error('Network or parsing error fetching user profile:', error);
             }
-
-            // Based on the determined role, show specific buttons by removing 'hidden' and adding 'block'
-            if (currentUserRole === 'teacher') {
-                document.getElementById('mypageButton').classList.remove('hidden');
-                document.getElementById('mypageButton').classList.add('block'); // Make it display as a block
-                document.getElementById('forumButton').classList.remove('hidden');
-                document.getElementById('forumButton').classList.add('block'); // Make it display as a block
-                document.getElementById('validationButton').classList.remove('hidden');
-                document.getElementById('validationButton').classList.add('block'); // Make it display as a block
-                document.getElementById('logoutButton').classList.remove('hidden');
-                document.getElementById('logoutButton').classList.add('block'); // Make it display as a block
-            } else if (currentUserRole === 'admin') {
-                document.getElementById('forumButton').classList.remove('hidden');
-                document.getElementById('forumButton').classList.add('block'); // Make it display as a block
-                document.getElementById('validationButton').classList.remove('hidden');
-                document.getElementById('validationButton').classList.add('block'); // Make it display as a block
-                document.getElementById('logoutButton').classList.remove('hidden');
-                document.getElementById('logoutButton').classList.add('block'); // Make it display as a block
-            } else {
-                // Default: show login if no specific role or an error occurred (unauthenticated)
-                document.getElementById('loginButton').classList.remove('hidden');
-                document.getElementById('loginButton').classList.add('block'); // Make it display as a block
-            }
-            
-            // Since role/ID is now set, fetch post detail immediately (if ID is in URL)
             fetchPostDetail();
         }
 
-        /**
-         * Generates the HTML string for the Google AdSense unit.
-         * IMPORTANT: You must replace 'YOUR_AD_SLOT_ID' with your actual AdSense ad slot ID.
-         * The ad style must be set to ensure it fills the container responsively.
-         * @returns {string} HTML string for the AdSense ad unit.
-         */
-        function createAdSenseHtml() {
-            // --- IMPORTANT: REPLACE 'YOUR_AD_SLOT_ID' with your actual AdSense data-ad-slot ---
-            // This example uses a common responsive display ad setup.
-            return `
-                <div id="first-comment-ad" class="bg-gray-100 p-4 rounded-lg shadow-md border-2 border-yellow-500 my-4 text-center">
-                    <p class="text-sm text-gray-700 font-semibold mb-2">Advertisement</p>
-                    <ins class="adsbygoogle"
-                        style="display:block"
-                        data-ad-client="ca-pub-2827692846371935" 
-                        data-ad-slot="YOUR_AD_SLOT_ID"
-                        data-ad-format="auto"
-                        data-full-width-responsive="true"></ins>
-                </div>
-            `;
-        }
+        document.addEventListener('DOMContentLoaded', function () {
+            checkAuthentication();
+            initPost();
+            document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') closeModal();
+            });
+        });
 
-        /**
-         * Pushes the ad code into the AdSense stack and tells Google to process it.
-         * This is crucial for dynamically loaded ads.
-         */
-        function runAdSenseScript() {
-            // Check if the adsbygoogle array exists and is defined
-            if (window.adsbygoogle && window.adsbygoogle.push) {
-                // Push an empty object to the adsbygoogle array to tell the script
-                // to look for new ad units to load (e.g., the one we just inserted).
-                window.adsbygoogle.push({});
-            }
-        }
-
-        // --- Initializers ---
-
-        document.addEventListener('DOMContentLoaded', checkAuthentication);
-
-        async function mypage() {
-            try {
-                const response = await fetch('/profile/myinfo/', {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                });
-                if (response.ok) {
-                    window.location.href = '/pages/teacher.html';
-                } else {
-                    console.error('Error fetching my page info:', response.status);
-                    window.location.href = '/'; // Redirect to homepage or login if error
-                }
-            } catch (error) {
-                console.error('Error fetching my page info:', error);
-                window.location.href = '/'; // Redirect to homepage or login if error
-            }
-        }
         
-        async function logout() {
-            try {
-                const response = await fetch('/profile/logout/', { method: 'POST' });
-                if (response.ok) {
-                    showFloatingMessage('Logged out successfully.', 'success');
-                    setTimeout(() => redirectTo('/pages/homepage.html'), 500);
-                } else {
-                    showFloatingMessage('Failed to log out.', 'error');
-                }
-            } catch (error) {
-                showFloatingMessage('Network error during logout.', 'error');
-            }
-        }
-
     </script>
 </body>
 </html>

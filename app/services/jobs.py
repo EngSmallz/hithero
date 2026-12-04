@@ -1,18 +1,20 @@
 """Scheduled jobs (daily, Tuesday, Wednesday, Thursday) and the helpers they run."""
-import datetime
+import logging
 from sqlalchemy import String
 from sqlalchemy.sql import select, cast, update
 
 from app.database import SessionLocal
 from app.models import NewUsers, RegisteredUsers, TeacherList
 from app.services.emailer import (
-    render_email_template,
-    send_email,
+    send_templated_email,
     send_teacher_of_the_day_email,
     send_profile_reminder_email,
     send_validation_reminder_email,
 )
 from app.services.teachers import fetch_teacher_for_tod
+from app.utils import utcnow
+
+logger = logging.getLogger(__name__)
 
 def daily_job():
     db = SessionLocal()
@@ -21,44 +23,40 @@ def daily_job():
         chosen_teacher = fetch_teacher_for_tod()
 
         if chosen_teacher:
-            teacher_info = {
-                "name": chosen_teacher.name,
-                "state": chosen_teacher.state,
-                "county": chosen_teacher.county,
-                "district": chosen_teacher.district,
-                "school": chosen_teacher.school,
-                "image_data": chosen_teacher.image_data,
-                "url_id": chosen_teacher.url_id
-            }
+            teacher_id = chosen_teacher.id
+            teacher_name = chosen_teacher.name
+            url_id = chosen_teacher.url_id
+            reg_user_id = chosen_teacher.regUserID
 
             # Stamp last_TOD on the chosen teacher so they're excluded from
             # selection for the next 90 days.
             update_query = (
                 update(TeacherList)
-                .where(TeacherList.id == chosen_teacher.id)
-                .values(last_TOD=datetime.datetime.utcnow())
+                .where(TeacherList.id == teacher_id)
+                .values(last_TOD=utcnow())
             )
             db.execute(update_query)
             db.commit()
 
             # Now, attempt to fetch the email and send the notification
-            email_query = select(RegisteredUsers.email).where(RegisteredUsers.id == chosen_teacher.regUserID)
+            email_query = select(RegisteredUsers.email).where(RegisteredUsers.id == reg_user_id)
             teacher_email = db.execute(email_query).scalar_one_or_none()
 
             if teacher_email:
                 # Send the email notification
-                send_teacher_of_the_day_email(
+                if not send_teacher_of_the_day_email(
                     recipient_email=teacher_email,
-                    recipient_name=teacher_info["name"],
-                    url_id=teacher_info["url_id"]
-                )
+                    recipient_name=teacher_name,
+                    url_id=url_id
+                ):
+                    logger.error("Teacher of the Day email failed for teacher id %s (last_TOD was already updated).", teacher_id)
             else:
-                print(f"No email found for teacher: {chosen_teacher.name}. last_TOD updated, but no email sent.")
+                logger.warning("No email found for teacher id %s. last_TOD updated, but no email sent.", teacher_id)
         else:
-            print("No eligible teacher found.")
-    except Exception as e:
+            logger.info("No eligible teacher found.")
+    except Exception:
         db.rollback()
-        print(f"Error in daily_job: {e}")
+        logger.exception("Error in daily_job")
     finally:
         db.close()
 
@@ -93,7 +91,7 @@ def wednesday_job():
             )
             recipient_emails = [r.email for r in recipients]
             if not recipient_emails:
-                print(f"No validated teachers found for {district}. Skipping.")
+                logger.info("No validated teachers found for %s. Skipping.", district)
                 continue
             # 3. Get pending teachers in this district
             pending_teachers = (
@@ -119,65 +117,69 @@ def wednesday_job():
                 + "\n\nPlease log in to validate them.\n\n"
                 "Thank you!"
             )
-            # 5. Send the email
+            # 5. Send the email (send_email never raises; it returns False on failure, so count the results)
             try:
+                sent = failed = 0
                 for email in recipient_emails:
-                    template_data = {
-                        'recipient_name': email,
-                        'message_body': email_body
-                    }
-                    html_message = render_email_template('static/email_template.html', template_data)
-                    plain_message = (
-                        f"Dear {email},\n\n"
-                        f"{email_body}\n\n"
-                        "Best regards,\nHomeroom Heroes Team\nhomeroom.heroes.contact@gmail.com"
-                    )
-                    send_email(
+                    if send_templated_email(
                         email,
                         f"Pending Teachers in {district} Need Validation",
-                        html_message,
-                        plain_message
-                    )
-                print(f"Sent validation email to {district} ({len(recipient_emails)} recipients).")
-            except Exception as e:
-                print(f"Failed to send email for {district}: {e}")
+                        email,
+                        email_body
+                    ):
+                        sent += 1
+                    else:
+                        failed += 1
+                logger.info("Validation emails for %s: %d sent, %d failed.", district, sent, failed)
+            except Exception:
+                logger.exception("Failed to send email for %s", district)
                 continue
-    except Exception as e:
-        print(f"Error in wednesday_validation_job: {e}")
+    except Exception:
+        logger.exception("Error in wednesday_validation_job")
     finally:
         db.close()
+
+def _send_all(label, addresses, sender):
+    """Calls `sender` for each address and logs how many succeeded and failed."""
+    sent = failed = 0
+    for address in addresses:
+        if sender(address):
+            sent += 1
+        else:
+            failed += 1
+    logger.info("%s: %d sent, %d failed.", label, sent, failed)
 
 def send_profile_creation_reminders():
     """
     Checks the RegisteredUsers table and sends a profile creation reminder
-    email to all users who have not yet created a profile.
+    email to all non-admin users who have not yet created a profile.
     """
     db = SessionLocal()
     try:
-        # Query for users with createCount equal to 0
-        query = select(RegisteredUsers).where(RegisteredUsers.createCount == 0)
+        # Query for users with createCount equal to 0 (admins are created with 0 but don't need a profile)
+        query = select(RegisteredUsers).where(
+            (RegisteredUsers.createCount == 0) & (RegisteredUsers.role != 'admin')
+        )
         users = db.execute(query).scalars().all()
 
         if users:
-            print(f"Found {len(users)} users who need a profile reminder.")
-            for user in users:
-                send_profile_reminder_email(user.email)
-            print("Successfully sent all profile creation reminder emails.")
+            logger.info("Found %d users who need a profile reminder.", len(users))
+            _send_all("Profile creation reminders", [u.email for u in users], send_profile_reminder_email)
         else:
-            print("No users found with a createCount of 0.")
-    except Exception as e:
-        print(f"An error occurred while sending profile reminders: {str(e)}")
+            logger.info("No users found with a createCount of 0.")
+    except Exception:
+        logger.exception("An error occurred while sending profile reminders")
     finally:
         db.close()
 
 def tuesday_job():
     send_profile_creation_reminders()
-    print("Tuesday job to send profile creation reminders has completed.")
+    logger.info("Tuesday job to send profile creation reminders has completed.")
 
 def send_validation_reminder_emails():
     """
-    Checks the NewUsers table and sends a validation reminder
-    email to all users who have not been validated and have  been emailed yet.
+    Checks the NewUsers table and sends a validation reminder email to every user still waiting
+    to be validated.
     """
     db = SessionLocal()
     try:
@@ -185,17 +187,15 @@ def send_validation_reminder_emails():
         users = db.execute(query).scalars().all()
 
         if users:
-            print(f"Found {len(users)} new users who need a validation reminder.")
-            for user in users:
-                send_validation_reminder_email(user.email)
-            print("Successfully sent all new user validation reminder emails.")
+            logger.info("Found %d new users who need a validation reminder.", len(users))
+            _send_all("New user validation reminders", [u.email for u in users], send_validation_reminder_email)
         else:
-            print("No new users found who need a validation reminder.")
-    except Exception as e:
-        print(f"An error occurred while sending new user reminders: {str(e)}")
+            logger.info("No new users found who need a validation reminder.")
+    except Exception:
+        logger.exception("An error occurred while sending new user reminders")
     finally:
         db.close()
 
 def thursday_job():
     send_validation_reminder_emails()
-    print("Thursday job to send new user validation reminders has completed.")
+    logger.info("Thursday job to send new user validation reminders has completed.")
