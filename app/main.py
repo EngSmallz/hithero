@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from functools import lru_cache
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
@@ -19,6 +19,20 @@ from app.limiter import limiter
 from app import models      # makes sure every core table is defined at startup
 from app import sgo_models  # makes sure every SGO table is defined at startup
 from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, sgo, sgo_admin, promo
+
+SGO_HOSTS = {"helpstudents.net", "www.helpstudents.net"}
+
+
+def _request_host(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-host")
+    host = forwarded or request.headers.get("host") or ""
+    return host.split(",")[0].strip().split(":")[0].lower()
+
+
+@lru_cache(maxsize=None)
+def _sgo_home_page() -> str:
+    with open(os.path.join("pages", "sgo_home.html"), "r", encoding="utf-8") as file:
+        return file.read()
 
 
 @asynccontextmanager
@@ -43,6 +57,18 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def route_by_host(request: Request, call_next):
+    """Serves SGO pages by default when accessed via helpstudents.net."""
+    if _request_host(request) in SGO_HOSTS:
+        path = request.url.path
+        if path == "/":
+            return HTMLResponse(content=_sgo_home_page(), status_code=200)
+        if path.startswith("/pages/") and not path.startswith("/pages/sgo_"):
+            return RedirectResponse(url="/pages/sgo_home.html", status_code=307)
+    return await call_next(request)
 
 
 @app.middleware("http")

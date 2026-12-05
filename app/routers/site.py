@@ -1,6 +1,6 @@
 """Site-level routes: ads.txt, sitemap.xml, the homepage redirect, and the contact form."""
 import logging
-from fastapi import APIRouter, Form, HTTPException
+from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse
 
 from app.config import ADS_TXT_PATH, CONTACT_EMAIL, SITEMAP_XML_PATH
@@ -9,6 +9,15 @@ from app.utils import verify_recaptcha
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+SGO_HOSTS = {"helpstudents.net", "www.helpstudents.net"}
+
+
+def _is_sgo_host(request: Request) -> bool:
+    forwarded = request.headers.get("x-forwarded-host")
+    host = forwarded or request.headers.get("host") or ""
+    return host.split(",")[0].strip().split(":")[0].lower() in SGO_HOSTS
+
 
 # 1. Route for ads.txt (media_type='text/plain')
 @router.get("/ads.txt", include_in_schema=False)
@@ -65,5 +74,7 @@ async def contact_us(name: str = Form(...), email: str = Form(...), subject: str
 
 #homepage get
 @router.get("/")
-def read_root():
-    return RedirectResponse("/pages/homepage.html")
+def read_root(request: Request):
+    if _is_sgo_host(request):
+        return RedirectResponse("/pages/sgo_home.html")
+    return RedirectResponse("/pages/homepage.html")
