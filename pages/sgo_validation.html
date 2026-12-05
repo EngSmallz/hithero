@@ -19,7 +19,7 @@
                 </a>
                 <!-- Header links: shown from 1024px up (compact 1024-1279px, full size from 1280px) -->
                 <nav class="hidden lg:flex ml-4">
-                    <ul class="flex space-x-1 xl:space-x-8 text-[15px] xl:text-lg">
+                    <ul class="flex space-x-4 md:space-x-8 text-lg">
                         <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">SGO Home</a></li>
                         <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Donate &amp; Claim Credit</a></li>
                         <li><a href="/pages/sgo_apply.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2 whitespace-nowrap">Apply for Tech</a></li>
@@ -31,17 +31,19 @@
 
             <!-- Hamburger: appears only when the header links above are hidden (below 1024px).
                  It lists those same pages and nothing else. -->
-            <div class="relative lg:hidden">
+            <div class="relative">
                 <button id="hamburgerButton" type="button" aria-label="Open menu" aria-controls="menuItems" aria-expanded="false" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
 
                 <div class="menu-items absolute right-0 top-full mt-2 w-64 bg-teal-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
-                    <ul class="flex flex-col text-base p-1">
+                    <ul class="flex flex-col text-base p-1 lg:hidden">
                         <li><a href="/pages/sgo_home.html" class="listButton block">SGO Home</a></li>
                         <li><a href="/pages/sgo_donate.html" class="listButton block">Donate &amp; Claim Credit</a></li>
                         <li><a href="/pages/sgo_apply.html" class="listButton block">Apply for Tech</a></li>
                         <li><a href="/pages/sgo_calculator.html" class="listButton block">Tax Estimator</a></li>
-                        <li><a href="/pages/homepage.html" class="listButton block">Teacher Wishlists</a></li>
                     </ul>
+
+                    
+                    <a href="https://www.helpteachers.net/" class="listButton block">Teacher Wishlists</a>
                 </div>
             </div>
         </div>

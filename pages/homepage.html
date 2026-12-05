@@ -37,8 +37,7 @@
             <div class="relative">
                 <button id="hamburgerButton" type="button" aria-label="Open menu" aria-controls="menuItems" aria-expanded="false" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
 
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
-                    
+                <div class="menu-items absolute right-0 top-full mt-2 w-56 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
                     <nav class="md:hidden">
                         <ul class="flex flex-col text-base p-1">
                             <li><a href="/pages/homepage.html" class="listButton block">Home</a></li>
@@ -47,9 +46,12 @@
                             <li><a href="/pages/about.html" class="listButton block">About</a></li>
                             <li><a href="/pages/contact.html" class="listButton block">Contact</a></li>
                             <li><a href="/pages/partners.html" class="listButton block">Partners</a></li>
-                            <li aria-hidden="true"><hr class="my-1 border-green-700"></li> </ul>
+                        </ul>
                     </nav>
-                    
+
+                    <a href="https://www.helpstudents.net/" class="listButton block">Student SGO</a>
+                    <hr class="my-1 border-green-700">
+
                     <button id="loginButton" class="listButton hidden" onclick="redirectTo('/pages/login.html')">Login</button>
                     <button id="logoutButton" class="listButton hidden" onclick="logout()">Logout</button>
                     <button id="mypageButton" class="listButton hidden" onclick="mypage()">My Page</button>
