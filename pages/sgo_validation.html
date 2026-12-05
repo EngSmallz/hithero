@@ -149,7 +149,11 @@
     </div>
 
     <script>
-                function escapeHtml(str) {
+        const TEACHER_API_BASE = window.location.hostname.endsWith("helpstudents.net")
+            ? "https://www.helpteachers.net"
+            : "";
+
+        function escapeHtml(str) {
             if (str === null || str === undefined) return '';
             return String(str)
                 .replace(/&/g, '&amp;')
@@ -173,15 +177,10 @@
             }
         });
 
-
-
-
-
-
-                        // STRICT ADMIN PERMISSION CHECK ON PAGE LOAD
+        // STRICT ADMIN PERMISSION CHECK ON PAGE LOAD
         async function checkAdminPermission() {
             try {
-                const response = await fetch('/api/profile/');
+                const response = await fetch(`${TEACHER_API_BASE}/api/profile/`, { credentials: 'include' });
                 if (!response.ok) {
                     window.location.href = '/pages/403.html';
                     return;
@@ -201,7 +200,7 @@
 
         async function loadStateBuckets() {
             try {
-                const res = await fetch('/api/sgo/admin/buckets/');
+                const res = await fetch(`${TEACHER_API_BASE}/api/sgo/admin/buckets/`, { credentials: 'include' });
                 if (!res.ok) throw new Error('Failed to load buckets');
                 const buckets = await res.json();
 
@@ -252,7 +251,7 @@
             const tbody = document.getElementById('applicationsTableBody');
 
             try {
-                const res = await fetch(`/api/sgo/admin/applications/?state=${encodeURIComponent(state)}&status=${encodeURIComponent(status)}`);
+                const res = await fetch(`${TEACHER_API_BASE}/api/sgo/admin/applications/?state=${encodeURIComponent(state)}&status=${encodeURIComponent(status)}`, { credentials: 'include' });
                 if (!res.ok) throw new Error('Failed to load applications');
                 const apps = await res.json();
 
@@ -312,7 +311,10 @@
         async function reviewApplication(appId, action, confirmText) {
             if (!confirm(confirmText)) return;
             try {
-                const res = await fetch(`/api/sgo/admin/applications/${appId}/${action}/`, { method: 'POST' });
+                const res = await fetch(`${TEACHER_API_BASE}/api/sgo/admin/applications/${appId}/${action}/`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
                 if (res.ok) {
                     await loadApplications();
                 } else {
@@ -368,9 +370,10 @@
             submitBtn.textContent = 'Recording...';
 
             try {
-                const res = await fetch(`/api/sgo/admin/applications/${appId}/fulfill/`, {
+                const res = await fetch(`${TEACHER_API_BASE}/api/sgo/admin/applications/${appId}/fulfill/`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
                     body: JSON.stringify(payload)
                 });
 
@@ -400,3 +403,4 @@
     </script>
 </body>
 </html>
+

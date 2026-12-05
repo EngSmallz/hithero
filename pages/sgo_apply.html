@@ -225,6 +225,10 @@
     </footer>
 
     <script>
+        const TEACHER_API_BASE = window.location.hostname.endsWith("helpstudents.net")
+            ? "https://www.helpteachers.net"
+            : "";
+            
         function redirectTo(url) {
             window.location.href = url;
         }
@@ -246,7 +250,7 @@
         // Populate states for SGO (pulling from your approved SGO states endpoint)
         async function populateStatesDropdown() {
             try {
-                const response = await fetch("/api/sgo/get_approved_states/");
+                const response = await fetch(`${TEACHER_API_BASE}/api/sgo/get_approved_states/`);
                 if (!response.ok) throw new Error('Network response was not ok.');
                 const states = await response.json();
                 const stateDropdown = document.getElementById("state");
@@ -284,7 +288,7 @@
                 formData.append('recaptcha_response', recaptchaResponse);
 
                 try {
-                    const response = await fetch("/api/sgo/apply/", {
+                    const response = await fetch(`${TEACHER_API_BASE}/api/sgo/apply/`, {
                         method: "POST",
                         body: formData,
                     });
