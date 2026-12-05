@@ -44,7 +44,12 @@ async def lifespan(app: FastAPI):
 
 # The documentation routes are registered inside the constructor, so they must be switched off here.
 app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None, lifespan=lifespan)
-app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, https_only=True)
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=config.SECRET_KEY,
+    https_only=True,
+    same_site="none",
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
