@@ -12,7 +12,6 @@
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
-    
     <url>
         <loc>https://www.helpteachers.net/pages/about.html</loc>
         <lastmod>2025-12-06</lastmod>
@@ -80,12 +79,6 @@
         <priority>0.4</priority>
     </url>
     <url>
-        <loc>https://www.helpteachers.net/pages/validation.html</loc>
-        <lastmod>2025-12-06</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.5</priority>
-    </url>
-    <url>
         <loc>https://www.helpteachers.net/pages/create.html</loc>
         <lastmod>2025-12-06</lastmod>
         <changefreq>monthly</changefreq>
@@ -108,24 +101,5 @@
         <lastmod>2025-12-06</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.8</priority>
-    </url>
-    
-    <url>
-        <loc>https://www.helpteachers.net/pages/admin.html</loc>
-        <lastmod>2025-12-06</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0</priority>
-    </url>
-    <url>
-        <loc>https://www.helpteachers.net/pages/403.html</loc>
-        <lastmod>2025-12-06</lastmod>
-        <changefreq>never</changefreq>
-        <priority>0.1</priority>
-    </url>
-    <url>
-        <loc>https://www.helpteachers.net/pages/404.html</loc>
-        <lastmod>2025-12-06</lastmod>
-        <changefreq>never</changefreq>
-        <priority>0.1</priority>
     </url>
 </urlset>
