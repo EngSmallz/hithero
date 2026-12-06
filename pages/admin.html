@@ -168,6 +168,60 @@
             </form>
         </section>
 
+        <section class="bg-white p-8 rounded-lg shadow-xl text-gray-800 mt-8">
+            <h2 class="text-3xl font-bold text-green-800 mb-2 text-center">Add School / District to Database</h2>
+            <p class="text-sm text-gray-600 mb-6 text-center">
+                Choose an existing state, county, or district—or select <strong>+ Enter custom name...</strong>—and type the school name directly.
+            </p>
+            <form id="add-school-entry-form" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="add-state-select" class="block text-lg font-medium text-gray-700 mb-2">State:</label>
+                        <select id="add-state-select" onchange="handleComboSelect('state')"
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                            <option value="" disabled selected>Choose existing state</option>
+                        </select>
+                        <input type="text" id="add-state-custom" placeholder="Type state (e.g. New Hampshire)"
+                               class="mt-2 hidden w-full px-3 py-2 border border-green-400 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-white text-gray-900">
+                    </div>
+
+                    <div>
+                        <label for="add-county-select" class="block text-lg font-medium text-gray-700 mb-2">County:</label>
+                        <select id="add-county-select" onchange="handleComboSelect('county')"
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                            <option value="" disabled selected>Choose existing county</option>
+                        </select>
+                        <input type="text" id="add-county-custom" placeholder="Type county (e.g. HILLSBOROUGH COUNTY)"
+                               class="mt-2 hidden w-full px-3 py-2 border border-green-400 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-white text-gray-900">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="add-district-select" class="block text-lg font-medium text-gray-700 mb-2">School District:</label>
+                        <select id="add-district-select" onchange="handleComboSelect('district')"
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                            <option value="" disabled selected>Choose existing district</option>
+                        </select>
+                        <input type="text" id="add-district-custom" placeholder="Type district (e.g. FOUNDERS ACADEMY SCHOOL DISTRICT)"
+                               class="mt-2 hidden w-full px-3 py-2 border border-green-400 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-white text-gray-900">
+                    </div>
+
+                    <div>
+                        <label for="add-school-name" class="block text-lg font-medium text-gray-700 mb-2">School Name:</label>
+                        <input type="text" id="add-school-name" name="school_name" required
+                               placeholder="Type school (e.g. THE FOUNDERS ACADEMY CHARTER SCHOOL)"
+                               class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                    </div>
+                </div>
+
+                <button type="submit" id="addSchoolEntryBtn"
+                        class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md mt-6">
+                    Insert Into Schools Table
+                </button>
+            </form>
+        </section>
+
     </main>
 
     <footer class="bg-gray-800 text-white py-6 mt-8 rounded-t-lg shadow-inner text-center">
@@ -177,7 +231,9 @@
     </footer>
 
     <script>
-function redirectTo(url) {
+        const CUSTOM_OPTION_VALUE = "__CUSTOM__";
+
+        function redirectTo(url) {
             window.location.href = url;
         }
 
@@ -270,42 +326,74 @@ function redirectTo(url) {
         // Keep the footer copyright year current
         document.querySelectorAll('.js-year').forEach(el => { el.textContent = new Date().getFullYear(); });
 
-        
-        // Removed: registerAdmin function and admin-register-form listener
-        // The code below is for the existing teacher contact info lookup
+        function setComboOptions(field, items, placeholderText) {
+            const select = document.getElementById(`add-${field}-select`);
+            const customInput = document.getElementById(`add-${field}-custom`);
+            if (!select || !customInput) return;
+
+            select.innerHTML = "";
+            const chooseOption = new Option(placeholderText, "", true, true);
+            chooseOption.disabled = true;
+            select.add(chooseOption);
+
+            (items || []).forEach(item => {
+                select.add(new Option(item, item));
+            });
+
+            select.add(new Option("+ Enter custom name...", CUSTOM_OPTION_VALUE));
+            customInput.value = "";
+            customInput.classList.add("hidden");
+        }
 
         async function populateStatesDropdown() {
             try {
-                const response = await fetch("/api/index_states/");
-                if (!response.ok) throw new Error('Request failed (' + response.status + ')');
+                const response = await fetch("/api/get_states/");
+                if (!response.ok) throw new Error('Network response was not ok.');
                 const states = await response.json();
+
                 const stateDropdown = document.getElementById("state");
-                stateDropdown.innerHTML = '<option value="" disabled selected>Choose state</option>';
-                states.forEach(state => {
-                    stateDropdown.add(new Option(state, state));
-                });
+                if (stateDropdown) {
+                    stateDropdown.innerHTML = "";
+                    const chooseStateOption = new Option("Choose state", "", true, true);
+                    chooseStateOption.disabled = true;
+                    stateDropdown.add(chooseStateOption);
+                    states.forEach(state => {
+                        stateDropdown.add(new Option(state, state));
+                    });
+                }
+
+                setComboOptions("state", states, "Choose existing state");
             } catch (error) {
-                alert("Error retrieving state information. " + error.message);
+                console.error("Error retrieving state information:", error);
+                alert("Error retrieving state information. Please try again later.");
             }
         }
 
         async function populateCountiesDropdown() {
             try {
                 const selectedState = document.getElementById("state").value;
-                const countyDropdown = document.getElementById("county");
-                countyDropdown.innerHTML = '<option value="" disabled selected>Choose county</option>';
-                if (selectedState) {
-                    const response = await fetch(`/api/index_counties/${encodeURIComponent(selectedState)}`);
-                    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
-                    const counties = await response.json();
-                    counties.forEach(county => {
-                        countyDropdown.add(new Option(county, county));
-                    });
+                if (!selectedState) {
+                    document.getElementById("county").innerHTML = '<option value="" disabled selected>Choose county</option>';
+                    document.getElementById("district").innerHTML = '<option value="" disabled selected>Choose district</option>';
+                    document.getElementById("school").innerHTML = '<option value="" disabled selected>Choose school</option>';
+                    return;
                 }
+                const response = await fetch(`/api/get_counties/${encodeURIComponent(selectedState)}`);
+                if (!response.ok) throw new Error('Network response was not ok.');
+                const counties = await response.json();
+                const countyDropdown = document.getElementById("county");
+                countyDropdown.innerHTML = "";
+                const chooseCountyOption = new Option("Choose county", "", true, true);
+                chooseCountyOption.disabled = true;
+                countyDropdown.add(chooseCountyOption);
+                counties.forEach(county => {
+                    countyDropdown.add(new Option(county, county));
+                });
                 document.getElementById("district").innerHTML = '<option value="" disabled selected>Choose district</option>';
                 document.getElementById("school").innerHTML = '<option value="" disabled selected>Choose school</option>';
             } catch (error) {
-                alert("Error retrieving county information. " + error.message);
+                console.error("Error retrieving county information:", error);
+                alert("Error retrieving county information. Please try again later.");
             }
         }
 
@@ -313,19 +401,26 @@ function redirectTo(url) {
             try {
                 const selectedState = document.getElementById("state").value;
                 const selectedCounty = document.getElementById("county").value;
-                const districtDropdown = document.getElementById("district");
-                districtDropdown.innerHTML = '<option value="" disabled selected>Choose district</option>';
-                if (selectedState && selectedCounty) {
-                    const response = await fetch(`/api/index_districts/${encodeURIComponent(selectedState)}/${encodeURIComponent(selectedCounty)}`);
-                    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
-                    const districts = await response.json();
-                    districts.forEach(district => {
-                        districtDropdown.add(new Option(district, district));
-                    });
+                if (!selectedState || !selectedCounty) {
+                    document.getElementById("district").innerHTML = '<option value="" disabled selected>Choose district</option>';
+                    document.getElementById("school").innerHTML = '<option value="" disabled selected>Choose school</option>';
+                    return;
                 }
+                const response = await fetch(`/api/get_districts/${encodeURIComponent(selectedState)}/${encodeURIComponent(selectedCounty)}`);
+                if (!response.ok) throw new Error('Network response was not ok.');
+                const districts = await response.json();
+                const districtDropdown = document.getElementById("district");
+                districtDropdown.innerHTML = "";
+                const chooseDistrictOption = new Option("Choose district", "", true, true);
+                chooseDistrictOption.disabled = true;
+                districtDropdown.add(chooseDistrictOption);
+                districts.forEach(district => {
+                    districtDropdown.add(new Option(district, district));
+                });
                 document.getElementById("school").innerHTML = '<option value="" disabled selected>Choose school</option>';
             } catch (error) {
-                alert("Error retrieving district information. " + error.message);
+                console.error("Error retrieving district information:", error);
+                alert("Error retrieving district information. Please try again later.");
             }
         }
 
@@ -334,27 +429,158 @@ function redirectTo(url) {
                 const selectedState = document.getElementById("state").value;
                 const selectedCounty = document.getElementById("county").value;
                 const selectedDistrict = document.getElementById("district").value;
-                const schoolDropdown = document.getElementById("school");
-                schoolDropdown.innerHTML = '<option value="" disabled selected>Choose school</option>';
-                if (selectedState && selectedCounty && selectedDistrict) {
-                    const response = await fetch(`/api/index_schools/${encodeURIComponent(selectedState)}/${encodeURIComponent(selectedCounty)}/${encodeURIComponent(selectedDistrict)}`);
-                    if (!response.ok) throw new Error('Request failed (' + response.status + ')');
-                    const schools = await response.json();
-                    schools.forEach(school => {
-                        schoolDropdown.add(new Option(school, school));
-                    });
+                if (!selectedState || !selectedCounty || !selectedDistrict) {
+                    document.getElementById("school").innerHTML = '<option value="" disabled selected>Choose school</option>';
+                    return;
                 }
+                const response = await fetch(`/api/get_schools/${encodeURIComponent(selectedState)}/${encodeURIComponent(selectedCounty)}/${encodeURIComponent(selectedDistrict)}`);
+                if (!response.ok) throw new Error('Network response was not ok.');
+                const schools = await response.json();
+                const schoolDropdown = document.getElementById("school");
+                schoolDropdown.innerHTML = "";
+                const chooseSchoolOption = new Option("Choose school", "", true, true);
+                chooseSchoolOption.disabled = true;
+                schoolDropdown.add(chooseSchoolOption);
+                schools.forEach(school => {
+                    schoolDropdown.add(new Option(school, school));
+                });
             } catch (error) {
-                alert("Error retrieving school information. " + error.message);
+                console.error("Error retrieving school information:", error);
+                alert("Error retrieving school information. Please try again later.");
             }
+        }
+
+        function getComboValue(field) {
+            const select = document.getElementById(`add-${field}-select`);
+            const customInput = document.getElementById(`add-${field}-custom`);
+            if (!select) return "";
+            if (select.value === CUSTOM_OPTION_VALUE) {
+                return (customInput ? customInput.value : "").trim();
+            }
+            return (select.value || "").trim();
+        }
+
+        async function handleComboSelect(field) {
+            const select = document.getElementById(`add-${field}-select`);
+            const customInput = document.getElementById(`add-${field}-custom`);
+            const isCustom = select.value === CUSTOM_OPTION_VALUE;
+
+            if (customInput) {
+                customInput.classList.toggle("hidden", !isCustom);
+                if (isCustom) {
+                    customInput.focus();
+                } else {
+                    customInput.value = "";
+                }
+            }
+
+            if (field === "state") {
+                const stateVal = getComboValue("state");
+                setComboOptions("county", [], "Choose existing county");
+                setComboOptions("district", [], "Choose existing district");
+                if (stateVal && !isCustom) {
+                    await loadAddCounties(stateVal);
+                } else if (isCustom) {
+                    document.getElementById("add-county-select").value = CUSTOM_OPTION_VALUE;
+                    handleComboSelect("county");
+                }
+            } else if (field === "county") {
+                const stateVal = getComboValue("state");
+                const countyVal = getComboValue("county");
+                setComboOptions("district", [], "Choose existing district");
+                if (stateVal && countyVal && !isCustom) {
+                    await loadAddDistricts(stateVal, countyVal);
+                } else if (isCustom) {
+                    document.getElementById("add-district-select").value = CUSTOM_OPTION_VALUE;
+                    handleComboSelect("district");
+                }
+            }
+        }
+
+        async function loadAddCounties(stateName) {
+            try {
+                const res = await fetch(`/api/get_counties/${encodeURIComponent(stateName)}`);
+                if (!res.ok) throw new Error(`Request failed (${res.status})`);
+                const counties = await res.json();
+                setComboOptions("county", counties, "Choose existing county");
+            } catch (err) {
+                console.error("Error loading counties for add form:", err);
+                setComboOptions("county", [], "Choose existing county");
+            }
+        }
+
+        async function loadAddDistricts(stateName, countyName) {
+            try {
+                const res = await fetch(`/api/get_districts/${encodeURIComponent(stateName)}/${encodeURIComponent(countyName)}`);
+                if (!res.ok) throw new Error(`Request failed (${res.status})`);
+                const districts = await res.json();
+                setComboOptions("district", districts, "Choose existing district");
+            } catch (err) {
+                console.error("Error loading districts for add form:", err);
+                setComboOptions("district", [], "Choose existing district");
+            }
+        }
+
+        function initAddSchoolForm() {
+            setComboOptions("county", [], "Choose existing county");
+            setComboOptions("district", [], "Choose existing district");
+
+            const form = document.getElementById("add-school-entry-form");
+            if (!form) return;
+
+            form.addEventListener("submit", async function (event) {
+                event.preventDefault();
+
+                const stateVal = getComboValue("state");
+                const countyVal = getComboValue("county");
+                const districtVal = getComboValue("district");
+                const schoolVal = document.getElementById("add-school-name").value.trim();
+
+                if (!stateVal || !countyVal || !districtVal || !schoolVal) {
+                    alert("Please select or enter a value for State, County, School District, and School Name.");
+                    return;
+                }
+
+                const btn = document.getElementById("addSchoolEntryBtn");
+                btn.disabled = true;
+
+                const formData = new FormData();
+                formData.append("state", stateVal);
+                formData.append("county", countyVal);
+                formData.append("district", districtVal);
+                formData.append("school_name", schoolVal);
+
+                try {
+                    const response = await fetch("/admin/add_school/", {
+                        method: "POST",
+                        body: formData
+                    });
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        alert(data.message || "School record added!");
+                        document.getElementById("add-school-name").value = "";
+                        await populateStatesDropdown();
+                        setComboOptions("county", [], "Choose existing county");
+                        setComboOptions("district", [], "Choose existing district");
+                    } else {
+                        alert(data.detail || "Failed to add school record.");
+                    }
+                } catch (err) {
+                    console.error("Error submitting school record:", err);
+                    alert("Network error while adding school record.");
+                } finally {
+                    btn.disabled = false;
+                }
+            });
         }
 
         // Event listener for form submission
         document.addEventListener("DOMContentLoaded", function () {
-            // Teacher Contact Form listener (The only one remaining)
             const searchForm = document.getElementById("teacher-contact-form");
             const deleteForm = document.getElementById("delete-user-form");
             const createAdminForm = document.getElementById("create-admin-form");
+
             createAdminForm.addEventListener("submit", async function (event) {
                 event.preventDefault();
 
@@ -387,7 +613,7 @@ function redirectTo(url) {
                 }
             });
 
-            deleteForm.addEventListener("submit",  async function (event) {
+            deleteForm.addEventListener("submit", async function (event) {
                 event.preventDefault();
                 const targetEmail = document.getElementById('delete-email').value;
                 if (!confirm(`Permanently delete the account for ${targetEmail}? This cannot be undone.`)) {
@@ -413,8 +639,8 @@ function redirectTo(url) {
                     console.error("Error:", error);
                     alert("An error occurred. Please try again.");
                 }
-            }
-        );
+            });
+
             searchForm.addEventListener("submit", async function (event) {
                 event.preventDefault();
 
@@ -445,8 +671,7 @@ function redirectTo(url) {
                     console.error("Error:", error);
                     alert("An error occurred. Please try again.");
                 }
-            }
-        );
+            });
         });
 
         // Initialize on page load
@@ -472,6 +697,7 @@ function redirectTo(url) {
             if (await checkAdminAccess()) {
                 document.querySelector('main').classList.remove('hidden');
                 populateStatesDropdown();
+                initAddSchoolForm();
             }
         };
     </script>

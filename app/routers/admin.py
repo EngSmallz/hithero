@@ -1,4 +1,4 @@
-"""Admin routes: teacher PDF report, deleting any user account, and creating admin accounts."""
+"""Admin routes: teacher PDF report, deleting any user account, creating admin accounts, and adding school/district records."""
 import io
 import logging
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
@@ -16,7 +16,7 @@ from app.config import ADMIN_SECRET
 from app.database import SessionLocal
 from app.dependencies import get_current_role
 from app.limiter import limiter
-from app.models import NewUsers, RegisteredUsers, TeacherList
+from app.models import NewUsers, RegisteredUsers, School, TeacherList
 from app.security import secrets_equal
 
 logger = logging.getLogger(__name__)
@@ -26,6 +26,16 @@ router = APIRouter()
 def _admin_secret_ok(supplied: str) -> bool:
     """Constant-time check of the admin secret the caller typed in."""
     return bool(ADMIN_SECRET) and secrets_equal(supplied, ADMIN_SECRET)
+
+
+def _format_state_name(value: str) -> str:
+    """Normalize whitespace and apply title case when input is all-upper or all-lower."""
+    cleaned = " ".join(value.strip().split())
+    if not cleaned:
+        return ""
+    if cleaned.isupper() or cleaned.islower():
+        return cleaned.title()
+    return cleaned
 
 
 @router.post("/admin/generate_teacher_report/")
@@ -102,10 +112,11 @@ async def generate_teacher_report(state: str = Form(...), county: str = Form(Non
     finally:
         db.close()
 
+
 @router.post("/profile/delete/")
-async def admin_delete_user_account(target_email: str = Form(...), admin_secret_input: str = Form(...),current_role: str = Depends(get_current_role)):
+async def admin_delete_user_account(target_email: str = Form(...), admin_secret_input: str = Form(...), current_role: str = Depends(get_current_role)):
     """
-    Allows an authenticated 'admin' user to delete *any* user account 
+    Allows an authenticated 'admin' user to delete *any* user account
     by providing the target user's email and a secret key via form submission.
     Deletes the associated teacher entry and the registered user account.
     """
@@ -153,9 +164,10 @@ async def admin_delete_user_account(target_email: str = Form(...), admin_secret_
     except Exception:
         db.rollback()
         logger.exception("Error during administrative account deletion for %s", target_email)
-        raise HTTPException(status_code=500, detail=f"Internal Server Error")
+        raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
+
 
 @router.post("/admin/create_admin/")
 @limiter.limit("5/minute")
@@ -215,6 +227,69 @@ async def create_admin_account(
     except Exception:
         db.rollback()
         logger.exception("Error creating admin account")
+        raise HTTPException(status_code=500, detail="Internal Server Error")
+    finally:
+        db.close()
+
+
+@router.post("/admin/add_school/")
+async def admin_add_school(
+    state: str = Form(...),
+    county: str = Form(...),
+    district: str = Form(...),
+    school_name: str = Form(...),
+    current_role: str = Depends(get_current_role),
+):
+    """
+    Allows an authenticated 'admin' user to insert a new school/district record
+    into the `schools` table.
+    """
+    if not current_role or current_role != "admin":
+        raise HTTPException(status_code=403, detail="Forbidden. Only administrators can add school districts.")
+           
+    clean_state = _format_state_name(state)
+    clean_county = " ".join(county.strip().split()).upper()
+    clean_district = " ".join(district.strip().split()).upper()
+    clean_school = " ".join(school_name.strip().split()).upper()
+
+    if not all([clean_state, clean_county, clean_district, clean_school]):
+        raise HTTPException(status_code=400, detail="State, county, district, and school name are all required.")
+
+    db: Session = SessionLocal()
+    try:
+        # Prevent duplicate exact rows in `schools`
+        existing = db.execute(
+            select(School.id).where(
+                cast(School.state, String) == clean_state,
+                cast(School.county, String) == clean_county,
+                cast(School.district, String) == clean_district,
+                cast(School.school_name, String) == clean_school,
+            )
+        ).fetchone()
+
+        if existing:
+            raise HTTPException(
+                status_code=400,
+                detail=f"'{clean_school}' under '{clean_district}' ({clean_county}, {clean_state}) already exists.",
+            )
+
+        new_school = School(
+            state=clean_state,
+            county=clean_county,
+            district=clean_district,
+            school_name=clean_school,
+        )
+        db.add(new_school)
+        db.commit()
+        return {
+            "message": f"Added '{clean_school}' under '{clean_district}' ({clean_county}, {clean_state})."
+        }
+
+    except HTTPException:
+        raise
+    except Exception:
+        db.rollback()
+        logger.exception("Error adding school district")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     finally:
         db.close()
