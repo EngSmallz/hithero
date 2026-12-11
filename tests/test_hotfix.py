@@ -8,6 +8,8 @@ Run them from the repository root:
 
 No database server or .env file is needed.
 """
+import json
+import os
 from pathlib import Path
 
 import pytest
@@ -133,3 +135,74 @@ def test_school_check_matches_the_full_state_name(sgo_db):
     with sgo_db() as db:
         saved = db.query(SgoApplication).one()
         assert saved.state_code == "TX" and saved.school_name == "ALAMO ELEMENTARY"
+
+
+# --- 3. The homepage shows teacher names as text, never as HTML -----------------------------------
+
+def test_escape_html_is_defined_once_and_loaded_where_used():
+    """Sam, Dec 2026: no copy-pasted helpers. escapeHtml lives only in static/js/common.js
+    (six pages had their own copy); a page that calls it must load that file."""
+    import re
+
+    defines = re.compile(r"function\s+escapeHtml\s*\(|escapeHtml\s*=")
+    files = sorted((ROOT / "pages").glob("*.html")) + sorted((ROOT / "static").rglob("*.js"))
+    owners = [str(p.relative_to(ROOT)) for p in files if defines.search(p.read_text(encoding="utf-8"))]
+    assert owners == ["static/js/common.js"]
+    not_loading = [p.name for p in sorted((ROOT / "pages").glob("*.html"))
+                   if "escapeHtml(" in (t := p.read_text(encoding="utf-8"))
+                   and '<script src="/static/js/common.js"></script>' not in t]
+    assert not_loading == []
+
+
+HOSTILE_TEACHER = {
+    "name": '<img src=x onerror="window.__xss=1">',
+    "school": "<b>Bold School</b>",
+    "county": "<i>County</i>",
+    "state": "Texas",
+    "image_data": None,
+}
+
+
+@pytest.mark.parametrize("box, endpoint, loader", [
+    ("#randomTeacherInfo", "/api/random_teacher/", "randomTeacher()"),
+    ("#teacherDay", "/api/teacher_of_the_day", "getTeacherDay()"),
+])
+def test_homepage_boxes_show_teacher_fields_as_text(box, endpoint, loader):
+    """A teacher picks their own name and school. Inserted as HTML, a name like the one above
+    runs script for every homepage visitor. This loads the real page in Chromium with the API
+    answered by the test, so no server or database is needed."""
+    sync_playwright = pytest.importorskip("playwright.sync_api").sync_playwright
+    page_html = (ROOT / "pages" / "homepage.html").read_text(encoding="utf-8")
+
+    def answer(route):
+        url = route.request.url
+        if url.endswith("/pages/homepage.html"):
+            return route.fulfill(status=200, content_type="text/html", body=page_html)
+        if url.endswith("/static/js/common.js"):  # the one shared escapeHtml
+            return route.fulfill(status=200, content_type="text/javascript",
+                                 body=(ROOT / "static" / "js" / "common.js").read_text(encoding="utf-8"))
+        if endpoint in url:
+            return route.fulfill(status=200, content_type="application/json", body=json.dumps(HOSTILE_TEACHER))
+        if url.startswith("https://test.invalid/api/"):
+            return route.fulfill(status=404, content_type="application/json", body="{}")
+        return route.fulfill(status=404, body="")  # images, ads, CDNs: not needed
+
+    with sync_playwright() as p:
+        try:
+            # PLAYWRIGHT_CHROMIUM_EXECUTABLE: optional, to use a Chromium that is already installed
+            browser = p.chromium.launch(executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE") or None)
+        except Exception as e:  # browser not installed
+            pytest.skip(f"Chromium not available ({e}); run: python -m playwright install chromium")
+        page = browser.new_page()
+        page.route("**/*", answer)
+        page.goto("https://test.invalid/pages/homepage.html")
+        page.evaluate(loader)
+        page.wait_for_function(f"document.querySelector('{box}').innerText.includes('Bold School')")
+        text = page.inner_text(box)
+        html = page.inner_html(box)
+        injected = page.evaluate(f"document.querySelectorAll('{box} b, {box} i, {box} .teacher-details img').length")
+        browser.close()
+
+    assert HOSTILE_TEACHER["name"] in text   # shown to the visitor as typed
+    assert "&lt;b&gt;Bold School&lt;/b&gt;" in html
+    assert injected == 0                     # no element was created from the teacher's text
