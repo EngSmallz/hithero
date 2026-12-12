@@ -7,7 +7,7 @@
     "status": 200
   },
   "check_access_admin": {
-    "body": "sha256:bbd6c83271856af388497c9f021798e24abbf5788932bf633e289010b5a6dfd4",
+    "body": "sha256:32db46ca99d522661628588c1fd5b0681bb4cc8cd47e8754bdd16aad6172fa5d",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -37,7 +37,7 @@
     "status": 403
   },
   "check_access_other_page": {
-    "body": "sha256:15a980a9103944ca1401e62fe03f0d0f5916c06a758f1039b31ffbe199d6226c",
+    "body": "sha256:b602e90ef7859105e3abd39cee2e66ecb9ad007a25760a38285826764b2e5f7f",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -363,14 +363,14 @@
     "status": 302
   },
   "page_about": {
-    "body": "sha256:0d17e1fe0414c084b2b4a5fe0f7e07477bec2da90c0796944e3079868a28e3a2",
+    "body": "sha256:f055f17daa6d561af1c669d52e06143a70dc51c7d27078943b2a145425095e22",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
     "status": 200
   },
   "page_admin_admin": {
-    "body": "sha256:7b613aa3f9b6fb5823b4e4e635361c4dfb25024ee577ed4fb365393418731ee8",
+    "body": "sha256:d2884446bcad2e4bc40226cda283380d1dabe092dc71bd9a8fad734e276483fb",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -382,7 +382,7 @@
     "status": 200
   },
   "page_admin_teacher": {
-    "body": "sha256:15a980a9103944ca1401e62fe03f0d0f5916c06a758f1039b31ffbe199d6226c",
+    "body": "sha256:b602e90ef7859105e3abd39cee2e66ecb9ad007a25760a38285826764b2e5f7f",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -401,14 +401,14 @@
     "status": 200
   },
   "page_donate": {
-    "body": "sha256:d2238b4ced99ce63433105e0bdfe7c1f9d90dc98c1b358e021e5ec080bec5c8d",
+    "body": "sha256:5acdeb1fbd9d2e3cb132fee12cdc074022c89b155dce416485db032929f0cc9c",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
     "status": 200
   },
   "page_edit_page": {
-    "body": "sha256:3bb57581563e5027c245d42bcadab08e9979a4922b06b176b217058b023c484c",
+    "body": "sha256:dbaaa20749d15934db97eae25188c985a79b16767e2af491e4da7363faa8ebba",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -427,21 +427,21 @@
     "status": 303
   },
   "page_forgot_password": {
-    "body": "sha256:d6873f249773c89bb379f428ec58159e08d4dcc37f234e542cc380607f1db958",
+    "body": "sha256:d4cfb1befcafc9fa26e78e49f80c3887e1de2c50ae6aa146a9e2b42511903b9f",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
     "status": 200
   },
   "page_forum": {
-    "body": "sha256:000714f1c856816bcb163304dd10b2231774800e9a982e843086eac1dd961e85",
+    "body": "sha256:42e7379758061fb74d15d0a16c0e5c9202ca25ebc336797832bd56de6f594240",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
     "status": 200
   },
   "page_forum_new": {
-    "body": "sha256:bb1e4568671ca39fcdf37cd8d872fbc0468b74470caf267dbd7150fea923c3d0",
+    "body": "sha256:02d778e0b92f82399e09cd8f49b83c8c3a5c0589097bce90706ac37d8db49e7e",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -453,7 +453,7 @@
     "status": 200
   },
   "page_forum_post": {
-    "body": "sha256:9c24afd2dbb811233f1a5869e1bcc359d8034dd0e07c932005d76c3d64f3e108",
+    "body": "sha256:72656a0d5f42028064219bb7b8fd1cb839815e02bcc79e2f6a347b89ba75ef5f",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -467,7 +467,7 @@
     "status": 404
   },
   "page_login": {
-    "body": "sha256:940f68fee10e076483a83cfa637854b1acb5276d9e455e41c9f12bccbae168c8",
+    "body": "sha256:f646ec694d34e4a9efd95d3567369b2b0f487345bca06bde29f69612f30ae325",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -505,7 +505,7 @@
     "status": 303
   },
   "page_new_page": {
-    "body": "sha256:6b45a9a0f40ebd33b0287f80d750f20eebd1432d6134ee12c7b11b90a028c5d4",
+    "body": "sha256:0bfe5279b0bd62af1aaf0f1cb7c6336ac6e0bf579e6bb70b7f69baa642083cfe",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -524,7 +524,7 @@
     "status": 200
   },
   "page_password": {
-    "body": "sha256:b6547ce7b2db206ded694a97c2dac9c1fbc01dc4cfe92d06be7e62265411b5ea",
+    "body": "sha256:182f18a961092acc076a67392c0fea3fc92df0c3e69fd8744568c3cf37bc77a8",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -550,7 +550,7 @@
     "status": 200
   },
   "page_root_admin": {
-    "body": "sha256:2aa25d14c279a8c14ccd52266ff8907b5bdb03c7588a739c46e3e768f97b7450",
+    "body": "sha256:880c21358aa6a6319c5d60dd79626ae2dea3b0c2fa4b7410d57dea80c01b9d75",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -562,14 +562,14 @@
     "status": 200
   },
   "page_root_partner": {
-    "body": "sha256:97e6f7e490e3f78bcccdabd5d997bd3a8b2767667204a5baea3fefef2f871cf7",
+    "body": "sha256:324efdb4d67e3702b0e6eb32ff993dbf02009bfe28ae9d6320612809aefee432",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
     "status": 200
   },
   "page_root_teacher": {
-    "body": "sha256:edb4d0d752e104ed96cfaf1664794a15db1eed4fe79e2f29563753595010f8a8",
+    "body": "sha256:0753c73078a47592c262adb3d785c7dde200473f38d91576dff62636d121d589",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -581,7 +581,7 @@
     "status": 200
   },
   "page_teacher_own": {
-    "body": "sha256:58525d6346f077949583a57d5e6e0eebc1ce4e3f99542c727d65918c705fccde",
+    "body": "sha256:b23de3af455f7a4b4436cbbe35b3c8490dca5a0b22b45f9f9b66dd6a192cf346",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -600,7 +600,7 @@
     "status": 200
   },
   "page_validation_teacher": {
-    "body": "sha256:4e2a2932a99edc5bcdebf0d8396a5cff42db1740a39226f6c48324ecce56b0f7",
+    "body": "sha256:9538c5815b3337b1db994ef16d1144b744052dea002c1c6264d770ec4fd8afa9",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -722,7 +722,7 @@
     "status": 200
   },
   "root": {
-    "body": "sha256:84a95d217758c92bf1c5723ee7320e7a15cd9a29c1c47e6daf00e737e37bce57",
+    "body": "sha256:c735be3b00890634823b220820ff4d964b63fd0219d5e6876ff9309f35259b30",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -777,7 +777,7 @@
     "status": 200
   },
   "sgo_admin_states_teacher": {
-    "body": "sha256:15a980a9103944ca1401e62fe03f0d0f5916c06a758f1039b31ffbe199d6226c",
+    "body": "sha256:b602e90ef7859105e3abd39cee2e66ecb9ad007a25760a38285826764b2e5f7f",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -847,7 +847,7 @@
     "status": 200
   },
   "sgo_applications_teacher": {
-    "body": "sha256:15a980a9103944ca1401e62fe03f0d0f5916c06a758f1039b31ffbe199d6226c",
+    "body": "sha256:b602e90ef7859105e3abd39cee2e66ecb9ad007a25760a38285826764b2e5f7f",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -895,7 +895,7 @@
     "status": 200
   },
   "sgo_document_missing": {
-    "body": "sha256:48c643f277535b76d171d7750cf7f904f8fe6a8cc233d2fa736c58ec96de6cc3",
+    "body": "sha256:b478f84ab6500e82e81ebd114ed451d4ba8023044716c2beef16be732b8a5a28",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -919,7 +919,7 @@
     "status": 200
   },
   "sgo_document_teacher": {
-    "body": "sha256:15a980a9103944ca1401e62fe03f0d0f5916c06a758f1039b31ffbe199d6226c",
+    "body": "sha256:b602e90ef7859105e3abd39cee2e66ecb9ad007a25760a38285826764b2e5f7f",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -1032,7 +1032,7 @@
     "status": 200
   },
   "teacher_page": {
-    "body": "sha256:2a3b6b66f1e4c1ae115cad06c598c61f7cd3fd125e563b75fd90998c9d10a4ea",
+    "body": "sha256:732b8e9f70bdd810ff2a3586efabc9155165039dc1c93ecd0233104644a6d11a",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -1046,7 +1046,7 @@
     "status": 404
   },
   "teacher_page_owner_welcome": {
-    "body": "sha256:3a467eae90e8dcd54957d876cc63951610bcd9ce8ef4c99c3bbdf7be532c1ce4",
+    "body": "sha256:bc4eae7fa0813a45dff84ddf8832f0a1fe51dc4491b3cd41d2b9bd6f92e0c8e9",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {

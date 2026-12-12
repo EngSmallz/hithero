@@ -45,7 +45,8 @@ def test_find_a_teacher_and_open_their_page(page, issues, site_url):
     assert names == ["Alice Adams", "Bob Brown"]
     # Each result can go straight to the teacher's Amazon list.
     wishlists = page.locator('#teacherListGrid [data-link="wishlist"]')
-    assert wishlists.count() == 2 and all("amazon.com" in (w.get_attribute("href") or "") for w in wishlists.all())
+    assert wishlists.count() == 2
+    assert all("amazon.com" in (w.get_attribute("href") or "") for w in wishlists.all())
 
     with page.expect_navigation(wait_until="networkidle"):
         page.locator('#teacherListGrid [data-link="page"]', has_text="Alice Adams").click()

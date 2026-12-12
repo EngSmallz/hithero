@@ -67,7 +67,8 @@ def test_sitemap_lists_every_teacher_page():
 def test_error_pages():
     assert "404" in helpers.client().get("/no-such-page").text
     r = helpers.client().get("/api/v1/no-such-thing")
-    assert r.status_code == 404 and r.json() == {"detail": "Not Found"}
+    assert r.status_code == 404
+    assert r.json() == {"detail": "Not Found"}
 
 
 # --- Driving clicks: wishlist buttons and the teacher's share kit ---------------------------------
@@ -77,7 +78,8 @@ def test_wishlist_button_is_honest_about_amazon():
     Amazon (Associates rules forbid obscuring where a click came from: no noreferrer)."""
     html = helpers.client().get("/teacher/alice1234").text
     button = re.search(r'<a id="wishlistLink"[^>]*>', html).group(0)
-    assert 'rel="noopener sponsored"' in button and "noreferrer" not in button
+    assert 'rel="noopener sponsored"' in button
+    assert "noreferrer" not in button
     assert "As an Amazon Associate, Homeroom Heroes earns from qualifying purchases." in html
 
 
@@ -85,31 +87,39 @@ def test_share_kit_is_for_the_owner_only():
     visitor = helpers.client().get("/teacher/alice1234").text
     assert 'id="share-kit"' not in visitor
     own = helpers.client(ALICE).get("/teacher/alice1234").text
-    assert 'id="share-kit"' in own and 'id="welcomeBanner"' not in own
+    assert 'id="share-kit"' in own
+    assert 'id="welcomeBanner"' not in own
     # The family message links to our page (never Amazon) and asks for nothing in exchange.
     message = re.search(r'<textarea id="familyMessage"[^>]*>(.*?)</textarea>', own, re.S).group(1)
-    assert "https://www.helpteachers.net/teacher/alice1234" in message and "amazon" not in message.lower()
-    assert 'src="/teacher/alice1234/qr.svg"' in own and 'href="/teacher/alice1234/flyer"' in own
+    assert "https://www.helpteachers.net/teacher/alice1234" in message
+    assert "amazon" not in message.lower()
+    assert 'src="/teacher/alice1234/qr.svg"' in own
+    assert 'href="/teacher/alice1234/flyer"' in own
     # Right after creating the page, create.js lands here with ?welcome=1.
     assert 'id="welcomeBanner"' in helpers.client(ALICE).get("/teacher/alice1234?welcome=1").text
 
 
 def test_qr_code_and_flyer_point_at_the_teacher_page():
     r = helpers.client().get("/teacher/alice1234/qr.svg")
-    assert r.status_code == 200 and r.headers["content-type"] == "image/svg+xml"
-    assert r.text.startswith("<svg") and "<path" in r.text
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "image/svg+xml"
+    assert r.text.startswith("<svg")
+    assert "<path" in r.text
     assert helpers.client().get("/teacher/nobody/qr.svg").status_code == 404
     flyer = helpers.client().get("/teacher/alice1234/flyer").text
-    assert "Alice Adams" in flyer and 'src="/teacher/alice1234/qr.svg"' in flyer
+    assert "Alice Adams" in flyer
+    assert 'src="/teacher/alice1234/qr.svg"' in flyer
     assert "https://www.helpteachers.net/teacher/alice1234" in flyer
     # Printed material must not carry a tagged Amazon link.
-    assert "tag=h0mer00mher0-20" not in flyer and 'name="robots" content="noindex"' in flyer
+    assert "tag=h0mer00mher0-20" not in flyer
+    assert 'name="robots" content="noindex"' in flyer
 
 
 def test_teacher_lists_carry_the_wishlist():
     """The search results and the homepage Teacher of the Day card can go straight to the list."""
     cards = helpers.client().get("/api/v1/teachers", params={"state": "Texas"}).json()
-    assert cards and all("wishlist_url" in card for card in cards)
+    assert cards
+    assert all("wishlist_url" in card for card in cards)
     assert helpers.client().get("/api/v1/teachers/featured").status_code == 200   # the seed has one
     assert 'id="featuredWishlist"' in helpers.client().get("/").text
 
@@ -118,7 +128,8 @@ def test_school_page_lists_its_teachers_with_wishlists():
     """/schools/<id>-<name>: found by the id, every teacher there with a wishlist button."""
     html = helpers.client().get("/schools/1-lincoln-elementary").text
     assert re.search(r'<h1[^>]*id="school-name"[^>]*>Lincoln Elementary', html)
-    assert 'href="/teacher/alice1234"' in html and 'href="/teacher/bob5678"' in html
+    assert 'href="/teacher/alice1234"' in html
+    assert 'href="/teacher/bob5678"' in html
     assert "carol42" not in html   # another school
     assert html.count("https://www.amazon.com/hz/wishlist/ls/") == 2
     assert html.count("As an Amazon Associate") == 1   # one disclosure for the whole list
@@ -137,7 +148,8 @@ def test_school_links_redirect_to_the_current_name():
 
 def test_school_without_teachers_invites_one_and_is_not_indexed():
     html = helpers.client().get("/schools/2-douglas-middle").text
-    assert 'id="school-empty"' in html and '<meta name="robots" content="noindex">' in html
+    assert 'id="school-empty"' in html
+    assert '<meta name="robots" content="noindex">' in html
 
 
 def test_teacher_page_links_to_its_school_and_sitemap_lists_schools():
@@ -165,7 +177,9 @@ def test_search_box_finds_teachers_by_any_part():
     assert names("LINCOLN") == ["Alice Adams", "Bob Brown"]   # any case
     assert names("alamo") == ["Carol Cruz"]
     assert names("bexar") == ["Carol Cruz"]                   # county
-    assert names("%%") == [] and names("_a") == []           # LIKE wildcards are plain text
+    assert names("%%") == []
+    assert names("_a") == []
     assert helpers.client().get("/api/v1/teachers/search", params={"q": "a"}).status_code == 422
     card = helpers.client().get("/api/v1/teachers/search", params={"q": "alice"}).json()[0]
-    assert card["url_id"] == "alice1234" and "amazon.com" in card["wishlist_url"]
+    assert card["url_id"] == "alice1234"
+    assert "amazon.com" in card["wishlist_url"]

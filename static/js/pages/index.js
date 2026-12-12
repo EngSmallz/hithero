@@ -24,7 +24,7 @@ document.getElementById('teacherSearch').addEventListener('input', (event) => {
 
 async function searchTeachers(text) {
     try {
-        showTeachers(await api.get('/teachers/search' + apiQuery({ q: text })), false);
+        showTeachers(await api.get(`/teachers/search${apiQuery({ q: text })}`), false);
     } catch (error) {
         alert('Search failed. Please try again.');
     }
@@ -34,9 +34,9 @@ async function fetchTeachers() {
     const form = new FormData(searchForm);
     if (!form.get('state')) return;
     try {
-        const teachers = await api.get('/teachers' + apiQuery({
+        const teachers = await api.get(`/teachers${apiQuery({
             state: form.get('state'), county: form.get('county'), district: form.get('district'), school: form.get('school'),
-        }));
+        })}`);
         showTeachers(teachers, true);
     } catch (error) {
         alert('Search failed. Please try again.');
