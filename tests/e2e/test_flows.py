@@ -206,3 +206,15 @@ def test_teacher_page_leads_to_its_school(page, issues, site_url):
     assert page.locator("#school-teachers li").count() == 2
     assert page.locator("#school-teachers a[href^='https://www.amazon.com/']").count() == 2
     assert issues.unexpected(KNOWN) == []
+
+
+def test_type_to_find_a_teacher(page, issues, site_url):
+    """Typing part of a name or school lists teachers at once, each with its wishlist button."""
+    page.goto(site_url + "/donate", wait_until="networkidle")
+    page.fill("#teacherSearch", "adams lincoln")
+    page.wait_for_selector('#teacherListGrid [data-link="page"]', state="attached")
+    assert page.locator('#teacherListGrid [data-link="page"]').all_inner_texts() == ["Alice Adams"]
+    assert "Lincoln Elementary" in page.inner_text("#teacherListGrid")
+    page.fill("#teacherSearch", "nobody-here")
+    page.wait_for_function("!document.getElementById('noTeachersFound').classList.contains('hidden')")
+    assert issues.unexpected(KNOWN) == []

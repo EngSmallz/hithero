@@ -152,3 +152,20 @@ def test_slug():
     from app.utils import school_path, slug
     assert slug("St. Mary's  School (K-8)") == "st-mary-s-school-k-8"
     assert school_path(7, "!!!") == "/schools/7"
+
+
+def test_search_box_finds_teachers_by_any_part():
+    """A donor types what they know ("adams lincoln"), not the county and district."""
+    def names(q):
+        r = helpers.client().get("/api/v1/teachers/search", params={"q": q})
+        assert r.status_code == 200
+        return sorted(card["name"] for card in r.json())
+
+    assert names("adams lincoln") == ["Alice Adams"]          # words in any order, any field
+    assert names("LINCOLN") == ["Alice Adams", "Bob Brown"]   # any case
+    assert names("alamo") == ["Carol Cruz"]
+    assert names("bexar") == ["Carol Cruz"]                   # county
+    assert names("%%") == [] and names("_a") == []           # LIKE wildcards are plain text
+    assert helpers.client().get("/api/v1/teachers/search", params={"q": "a"}).status_code == 422
+    card = helpers.client().get("/api/v1/teachers/search", params={"q": "alice"}).json()[0]
+    assert card["url_id"] == "alice1234" and "amazon.com" in card["wishlist_url"]
