@@ -29,7 +29,9 @@ def amazon_wishlist_link(wishlist: str) -> str:
     """The teacher's Amazon link with the site's associate tag added.
 
     Only http(s) links to Amazon are accepted: the button on the teacher page
-    sends donors to this address, so it must not be able to point anywhere else."""
+    sends donors to this address, so it must not be able to point anywhere else.
+    Amazon's "invite" links are refused too: they make the visitor sign in and
+    offer them editing rights on the teacher's list."""
     wishlist = wishlist.strip()
     try:
         parts = urlsplit(wishlist)
@@ -39,6 +41,9 @@ def amazon_wishlist_link(wishlist: str) -> str:
         ok = False
     if not ok or not any(host == allowed or host.endswith("." + allowed) for allowed in WISHLIST_HOSTS):
         raise HTTPException(status_code=400, detail="Please use your Amazon wishlist link (it starts with https://www.amazon.com/).")
+    if "/invite" in parts.path.lower() or "/collab" in parts.path.lower():
+        # An "invite" link asks whoever opens it to sign in and edit the list with the teacher.
+        raise HTTPException(status_code=400, detail="That is an invite link, which lets others edit your list. In Amazon, use Send list to others, then View only, and paste that link.")
     return wishlist + ("&" if parts.query else "?") + f"tag={AFFILIATE_TAG}"
 
 ##this api allows a logged in user to create an item in the table teacher_list in the hithero database if they have not created a user already

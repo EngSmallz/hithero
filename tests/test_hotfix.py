@@ -230,6 +230,8 @@ def test_amazon_wishlist_links_are_saved_with_the_tag(link, saved):
     "https://www.amazon.com:8443/hz/wishlist/ls/1",
     "javascript:alert(1)//www.amazon.com",
     "www.amazon.com/hz/wishlist/ls/1",          # no scheme
+    "https://www.amazon.com/hz/wishlist/dl/invite/Xy12AbC?ref_=wl_share",   # lets visitors edit the list
+    "https://www.amazon.com/hz/wishlist/collab/invite?token=Xy12AbC",
 ])
 def test_links_that_are_not_amazon_are_refused(link):
     from fastapi import HTTPException
