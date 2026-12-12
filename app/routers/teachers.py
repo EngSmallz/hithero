@@ -3,6 +3,7 @@ import base64
 import logging
 import re
 import secrets
+from urllib.parse import urlsplit
 import puremagic
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -10,7 +11,7 @@ from sqlalchemy import String, desc
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import select, cast, insert, update
 
-from app.config import AFFILIATE_SUFFIX, MAX_FILE_SIZE
+from app.config import AFFILIATE_TAG, MAX_FILE_SIZE
 from app.database import SessionLocal
 from app.dependencies import get_current_email, get_current_id, get_current_role, get_index_cookie
 from app.models import RegisteredUsers, TeacherList
@@ -18,6 +19,32 @@ from app.services.teachers import fetch_random_teacher
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+# Hosts a wishlist link may point at: Amazon itself and Amazon's own short links.
+# Anything else is refused, so a teacher account can't send donors to another site.
+WISHLIST_HOSTS = ("amazon.com", "a.co", "amzn.to")
+
+
+def amazon_wishlist_link(wishlist: str) -> str:
+    """The teacher's Amazon link with the site's associate tag added.
+
+    Only http(s) links to Amazon are accepted: the button on the teacher page
+    sends donors to this address, so it must not be able to point anywhere else.
+    Amazon's "invite" links are refused too: they make the visitor sign in and
+    offer them editing rights on the teacher's list."""
+    wishlist = wishlist.strip()
+    try:
+        parts = urlsplit(wishlist)
+        host = (parts.hostname or "").lower()
+        ok = parts.scheme.lower() in ("https", "http") and not parts.username and parts.port is None
+    except ValueError:  # a malformed address, e.g. a bad port
+        ok = False
+    if not ok or not any(host == allowed or host.endswith("." + allowed) for allowed in WISHLIST_HOSTS):
+        raise HTTPException(status_code=400, detail="Please use your Amazon wishlist link (it starts with https://www.amazon.com/).")
+    if "/invite" in parts.path.lower() or "/collab" in parts.path.lower():
+        # An "invite" link asks whoever opens it to sign in and edit the list with the teacher.
+        raise HTTPException(status_code=400, detail="That is an invite link, which lets others edit your list. In Amazon, use Send list to others, then View only, and paste that link.")
+    return wishlist + ("&" if parts.query else "?") + f"tag={AFFILIATE_TAG}"
 
 ##this api allows a logged in user to create an item in the table teacher_list in the hithero database if they have not created a user already
 @router.post("/profile/create_teacher_profile/")
@@ -29,7 +56,7 @@ async def create_teacher_profile(request: Request, name: str = Form(...), state:
             result = db.execute(query)
             create_count = result.scalar()
             if create_count == 0 or role == 'admin':
-                aa_link = wishlist + AFFILIATE_SUFFIX
+                aa_link = amazon_wishlist_link(wishlist)
                 email = get_current_email(request)
                 first_part_email = email.split('@')[0]
                 random_number = secrets.randbelow(9999)
@@ -225,7 +252,7 @@ async def update_wishlist(request: Request, wishlist: str = Form(...), id: int =
     db = SessionLocal()
     try:
         if role:
-            aa_link = wishlist + AFFILIATE_SUFFIX
+            aa_link = amazon_wishlist_link(wishlist)
             update_query = update(TeacherList).where(TeacherList.regUserID == id).values(wishlist_url=aa_link)
             db.execute(update_query)
             db.commit()

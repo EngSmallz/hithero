@@ -3,15 +3,50 @@ import math
 import os
 import re
 from decimal import Decimal, ROUND_HALF_UP
+from enum import StrEnum
 
-STATUS_PENDING = "pending"
-STATUS_APPROVED = "approved"
-STATUS_FULFILLED = "fulfilled"
-STATUS_REJECTED = "rejected"
-STATUSES = (STATUS_PENDING, STATUS_APPROVED, STATUS_FULFILLED, STATUS_REJECTED)
 
-GRADES = ("Kindergarten",) + tuple(str(n) for n in range(1, 13))
-HARDWARE_TYPES = ("Chromebook", "Windows Laptop", "Internet Hotspot")
+# Each list of allowed values is one enum, the single place it is written down. StrEnum members
+# are plain strings ("pending" == ApplicationStatus.PENDING), so the database and JSON see the same text.
+# The form's <option> values must equal these exactly: tests/test_hotfix.py compares them both ways.
+class ApplicationStatus(StrEnum):
+    """An application's status: pending -> approved -> fulfilled, or pending -> rejected."""
+    PENDING = "pending"
+    APPROVED = "approved"
+    FULFILLED = "fulfilled"
+    REJECTED = "rejected"
+
+
+class HardwareType(StrEnum):
+    """The hardware_type <select> on pages/sgo_apply.html (it changed on Dec 5 and the old
+    server list didn't, so every application was rejected)."""
+    LAPTOP = "Laptop"
+    TABLET = "Tablet"
+    CALCULATOR = "Calculator"
+
+
+class K12Grade(StrEnum):
+    """The student_grade <select> on pages/sgo_apply.html."""
+    KINDERGARTEN = "Kindergarten"
+    G1 = "1"
+    G2 = "2"
+    G3 = "3"
+    G4 = "4"
+    G5 = "5"
+    G6 = "6"
+    G7 = "7"
+    G8 = "8"
+    G9 = "9"
+    G10 = "10"
+    G11 = "11"
+    G12 = "12"
+
+
+# The names the routes already use, so nothing else had to change.
+STATUS_PENDING, STATUS_APPROVED, STATUS_FULFILLED, STATUS_REJECTED = ApplicationStatus
+STATUSES = tuple(ApplicationStatus)
+GRADES = tuple(K12Grade)
+HARDWARE_TYPES = tuple(HardwareType)
 
 MAX_HOUSEHOLD_SIZE = 6                      # the form's last option is "6+"
 MAX_ANNUAL_INCOME = Decimal("10000000")
