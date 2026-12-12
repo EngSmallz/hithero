@@ -40,7 +40,6 @@ for _name in ("SERVER_KEY_CAPTCHA", "INTERNAL_JOB_SECRET", "admin_secret",
 
 # Affiliate tag appended to teachers' wishlist links (can be overridden with the AFFILIATE_TAG env var)
 AFFILIATE_TAG = os.getenv("AFFILIATE_TAG", "h0mer00mher0-20")
-AFFILIATE_SUFFIX = f"&tag={AFFILIATE_TAG}"
 
 # Contact details and site address used in emails
 CONTACT_EMAIL = "homeroom.heroes.contact@gmail.com"

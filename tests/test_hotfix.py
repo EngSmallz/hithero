@@ -206,3 +206,42 @@ def test_homepage_boxes_show_teacher_fields_as_text(box, endpoint, loader):
     assert HOSTILE_TEACHER["name"] in text   # shown to the visitor as typed
     assert "&lt;b&gt;Bold School&lt;/b&gt;" in html
     assert injected == 0                     # no element was created from the teacher's text
+
+
+# --- 4. Wishlist links must point at Amazon -------------------------------------------------------
+
+@pytest.mark.parametrize("link, saved", [
+    ("https://www.amazon.com/hz/wishlist/ls/ABC123?ref_=wl_share",
+     "https://www.amazon.com/hz/wishlist/ls/ABC123?ref_=wl_share&tag=h0mer00mher0-20"),
+    ("  https://www.amazon.com/hz/wishlist/ls/ABC123  ",
+     "https://www.amazon.com/hz/wishlist/ls/ABC123?tag=h0mer00mher0-20"),
+    ("https://a.co/d/abc123", "https://a.co/d/abc123?tag=h0mer00mher0-20"),
+])
+def test_amazon_wishlist_links_are_saved_with_the_tag(link, saved):
+    from app.routers.teachers import amazon_wishlist_link
+    assert amazon_wishlist_link(link) == saved
+
+
+@pytest.mark.parametrize("link", [
+    "https://evil.example/amazon.com",          # another site
+    "https://amazon.com.evil.example/list",     # looks like Amazon, isn't
+    "https://www.amazon.com@evil.example/",     # user-info trick: the real host is evil.example
+    "https://notamazon.com/hz/wishlist/ls/1",
+    "https://www.amazon.com:8443/hz/wishlist/ls/1",
+    "javascript:alert(1)//www.amazon.com",
+    "www.amazon.com/hz/wishlist/ls/1",          # no scheme
+])
+def test_links_that_are_not_amazon_are_refused(link):
+    from fastapi import HTTPException
+
+    from app.routers.teachers import amazon_wishlist_link
+    with pytest.raises(HTTPException) as refused:
+        amazon_wishlist_link(link)
+    assert refused.value.status_code == 400
+
+
+def test_both_wishlist_routes_use_the_amazon_check():
+    """Creating a profile and changing the wishlist are the two ways a link gets saved."""
+    source = (ROOT / "app/routers/teachers.py").read_text()
+    assert source.count("amazon_wishlist_link(wishlist)") == 2
+    assert "+ AFFILIATE_SUFFIX" not in source
