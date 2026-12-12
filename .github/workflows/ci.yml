@@ -1,0 +1,106 @@
+# CI: lint, tests and browser tests. No secrets, read-only token.
+#
+# Runs on every pull request and on pushes to any branch except main. On main
+# the deploy workflow (main_hitheroapp.yml) calls this same file first, so
+# production is only deployed from a commit that passed exactly these checks.
+name: CI
+
+on:
+  push:
+    branches-ignore:
+      - main
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older run (never on main).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Lint (every linter; see tools/lint.sh)
+        run: tools/lint.sh
+
+  tests:
+    name: Tests (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The security invariant net requests every route as every kind of
+          # visitor; it is the slowest file, so it gets its own runner.
+          - part: security invariants
+            args: tests/test_security_invariants.py
+          - part: everything else
+            args: tests --ignore=tests/test_security_invariants.py --ignore=tests/e2e
+          - part: browser
+            args: tests/e2e
+            e2e: "1"
+    # Throwaway SQL Server for the tests; the password is a test value, not a secret.
+    services:
+      db:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Test_Passw0rd!"
+          MSSQL_PID: "Developer"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Test_Passw0rd!' -Q 'SELECT 1' -b -o /dev/null"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+          --health-start-period 10s
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Install ODBC Driver 18 for SQL Server
+        run: |
+          if ! odbcinst -q -d -n "ODBC Driver 18 for SQL Server" >/dev/null 2>&1; then
+            curl -sSL -o /tmp/msprod.deb https://packages.microsoft.com/config/ubuntu/"$(lsb_release -rs)"/packages-microsoft-prod.deb
+            sudo dpkg -i /tmp/msprod.deb
+            sudo apt-get update
+            sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18
+          fi
+      - name: Install Chromium (browser tests and the homepage escaping test)
+        run: python -m playwright install --with-deps chromium
+      - name: Build the stylesheet, so browser tests see what production serves
+        if: matrix.e2e == '1'
+        run: tools/build_css.sh
+      - name: Seed test database
+        run: python -m tests.seed
+      - name: Run tests
+        env:
+          TEST_DATABASE: "1"
+          E2E: ${{ matrix.e2e }}
+          PYTEST_ARGS: ${{ matrix.args }}
+        run: |
+          # shellcheck disable=SC2086  # PYTEST_ARGS is a list of paths and flags
+          pytest $PYTEST_ARGS

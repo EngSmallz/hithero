@@ -1,6 +1,9 @@
 # Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
 # More GitHub Actions for Azure: https://github.com/Azure/actions
 # More info on Python, GitHub Actions, and Azure App Service: https://aka.ms/python-webapps-actions
+#
+# Deploys main to production, after CI (ci.yml) passes on that exact commit.
+# Pull requests and other branches run ci.yml on its own and never reach this file.
 
 name: Build and deploy Python app to Azure Web App - hitheroApp
 
@@ -8,8 +11,6 @@ on:
   push:
     branches:
       - main
-  # Pull requests run the build and the tests only; the deploy job is skipped for them.
-  pull_request:
   workflow_dispatch:
 
 # Read-only token: nothing in this workflow writes to the repository. Deploying
@@ -18,75 +19,22 @@ permissions:
   contents: read
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   build:
     runs-on: ubuntu-latest
-
-    # Test database for the test suite. Deploy needs build, so a failing test means no deploy.
-    services:
-      db:
-        image: mcr.microsoft.com/mssql/server:2022-latest
-        env:
-          ACCEPT_EULA: "Y"
-          MSSQL_SA_PASSWORD: "Test_Passw0rd!"
-          MSSQL_PID: "Developer"
-        ports:
-          - 1433:1433
-        options: >-
-          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Test_Passw0rd!' -Q 'SELECT 1' -b -o /dev/null"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 30
-          --health-start-period 10s
+    needs: ci
 
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false  # the token isn't left in .git for later steps (or the zipped artifact)
+          persist-credentials: false  # the token isn't left in .git (or the zipped artifact)
 
-      - name: Set up Python version and cache dependencies
-        uses: actions/setup-python@v5 # Updated to v5
-        with:
-          python-version: '3.12'
-          cache: 'pip' # Enable pip caching
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-        
       - name: Build the stylesheet (Tailwind standalone CLI, no Node)
         # Replaces the cdn.tailwindcss.com script, which built the CSS in every
-        # visitor's browser. Pinned version; see tailwind.config.js.
-        run: |
-          curl -sSL -o tailwindcss https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-x64
-          chmod +x tailwindcss
-          ./tailwindcss -c tailwind.config.js -i static/css/tailwind.input.css -o static/css/site.css --minify
-          rm tailwindcss
-          test -s static/css/site.css
-
-      - name: Install test dependencies
-        run: pip install -r requirements-dev.txt
-
-      - name: Install ODBC Driver 18 for SQL Server
-        run: |
-          if ! odbcinst -q -d -n "ODBC Driver 18 for SQL Server" >/dev/null 2>&1; then
-            curl -sSL -o /tmp/msprod.deb https://packages.microsoft.com/config/ubuntu/"$(lsb_release -rs)"/packages-microsoft-prod.deb
-            sudo dpkg -i /tmp/msprod.deb
-            sudo apt-get update
-            sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18
-          fi
-
-      - name: Lint (every linter; see tools/lint.sh)
-        run: tools/lint.sh
-
-      - name: Install Chromium for the browser test
-        run: python -m playwright install --with-deps chromium
-
-      - name: Seed test database
-        run: python -m tests.seed
-
-      - name: Run tests
-        env:
-          TEST_DATABASE: "1"
-        run: pytest
+        # visitor's browser.
+        run: tools/build_css.sh
 
       - name: Zip artifact for deployment
         run: zip release.zip ./* -r
@@ -102,11 +50,14 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     needs: build
-    if: github.event_name != 'pull_request'
+    # Only main of the real repository is deployed. "Run workflow" can be clicked
+    # on any branch (and runs that branch's copy of this file), so without this a
+    # staging or feature branch could be sent to production.
+    if: github.ref == 'refs/heads/main' && github.repository == 'EngSmallz/hithero'
     environment:
       name: 'Production'
       url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
-    
+
     steps:
       - name: Download artifact from build job
         uses: actions/download-artifact@v4 # Updated to v4
@@ -115,7 +66,7 @@ jobs:
 
       - name: Unzip artifact for deployment
         run: unzip release.zip
-      
+
       - name: 'Deploy to Azure Web App'
         uses: azure/webapps-deploy@v2 # Current latest stable version
         id: deploy-to-webapp

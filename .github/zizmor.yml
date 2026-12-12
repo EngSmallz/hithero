@@ -8,3 +8,8 @@ rules:
         "actions/*": ref-pin
         "azure/*": ref-pin
         "*": hash-pin
+  self-repository:
+    # zizmor prefers GitHub's newer "$/path" form for same-repo workflows, but
+    # actionlint (also run by tools/lint.sh) doesn't accept it yet. "./" is safe for
+    # a job-level reusable workflow: it is read from this commit, not the runner's disk.
+    disable: true
