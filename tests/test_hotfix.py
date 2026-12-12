@@ -170,6 +170,7 @@ HOSTILE_TEACHER = {
     "county": "<i>County</i>",
     "state": "Texas",
     "image_data": None,
+    "wishlist_url": None,
 }
 
 

@@ -12,9 +12,10 @@ templates too.
 import datetime
 import hashlib
 import os
+import re
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
@@ -22,9 +23,11 @@ from app.config import PROMO_IMAGE_MAPPING
 from app.database import get_db
 from app.dependencies import CurrentUser, current_user
 from app.repositories import forum as forum_repo
+from app.repositories import schools
 from app.repositories import teachers
+from app.services.sharing import family_message, qr_svg
 from app.services.teachers import region_image
-from app.utils import teacher_url
+from app.utils import school_path, site_url, teacher_url
 
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
@@ -66,6 +69,7 @@ def _card(teacher) -> dict:
         "url_id": teacher.url_id, "name": teacher.name, "school": teacher.school,
         "county": teacher.county, "state": teacher.state,
         "image_url": f"/api/v1/teachers/{teacher.url_id}/image" if teacher.image_data else None,
+        "wishlist_url": teacher.wishlist_url,
     }
 
 
@@ -157,7 +161,60 @@ def teacher_page(url_id: str, request: Request, user=Depends(current_user), db: 
                    if teacher.image_data else "/static/images/apple.jpg"),
         region_image=region_image(teacher.state), share_url=teacher_url(teacher.url_id),
         can_edit=user is not None and teacher.regUserID == user.id,
+        # The owner's share kit: a note to paste into parent groups, and ?welcome=1 right after creating the page.
+        family_message=family_message(teacher.name, teacher.school, teacher_url(teacher.url_id)),
+        welcome=request.query_params.get("welcome") == "1",
+        school_path=_school_path_of(db, teacher),
     )
+
+
+def _school_path_of(db: Session, teacher) -> str | None:
+    school_id = schools.id_for(db, teacher.state, teacher.county, teacher.district, teacher.school)
+    return school_path(school_id, teacher.school) if school_id else None
+
+
+@router.get("/schools/{school_ref}")
+def school_page(school_ref: str, request: Request, user=Depends(current_user), db: Session = Depends(get_db)):
+    """A school's page: every teacher there, each with their wishlist button.
+
+    The address is /schools/<id>-<name>. Only the id is used to find the school;
+    the name part is for people and search engines. Any other spelling (old
+    name, no name, wrong case) answers 301 to the canonical address, so links
+    keep working when a school is renamed and search engines see one URL."""
+    school_id = re.match(r"[0-9]{1,9}(?![0-9])", school_ref)
+    school = schools.get(db, int(school_id[0])) if school_id else None
+    if school is None:
+        return render(request, "404", user, status_code=404)
+    canonical = school_path(school.id, school.school_name)
+    if request.url.path != canonical:
+        return RedirectResponse(url=canonical, status_code=301)
+    rows = teachers.cards(db, school.state, school.county, school.district, school.school_name)
+    cards = sorted(({"url_id": r.url_id, "name": r.name, "wishlist_url": r.wishlist_url,
+                     "image_url": f"/api/v1/teachers/{r.url_id}/image" if r.has_image else None}
+                    for r in rows if r.url_id), key=lambda card: card["name"].lower())
+    return render(request, "school", user, school=school, teachers=cards, canonical_url=site_url(canonical),
+                  # A school with no teacher pages yet is a thin page: keep it out of search results.
+                  noindex=not cards)
+
+
+@router.get("/teacher/{url_id}/qr.svg")
+def teacher_qr_code(url_id: str, db: Session = Depends(get_db)):
+    """A QR code of the teacher's page link, for flyers, newsletters and slides."""
+    teacher = teachers.get_by_url_id(db, url_id)
+    if not teacher:
+        return Response(status_code=404)
+    return Response(qr_svg(teacher_url(teacher.url_id)), media_type="image/svg+xml",
+                    headers={"Cache-Control": "public, max-age=86400"})
+
+
+@router.get("/teacher/{url_id}/flyer")
+def teacher_flyer(url_id: str, request: Request, user=Depends(current_user), db: Session = Depends(get_db)):
+    """A one-page flyer to print for back-to-school night or the class newsletter: name, school
+    and a QR code to the teacher's page (never a tagged Amazon link: Amazon forbids those offline)."""
+    teacher = teachers.get_by_url_id(db, url_id)
+    if not teacher:
+        return render(request, "404", user, status_code=404)
+    return render(request, "flyer", user, teacher=teacher, share_url=teacher_url(teacher.url_id), noindex=True)
 
 
 # --- Pages that need a login -------------------------------------------------------
